@@ -424,7 +424,7 @@
     <!-- ================= JOGO 1: 1 PALAVRA, 1 MÚSICA ================= -->
     <section class="game-container active" id="game-1">
         <div class="players-setup-area">
-            <p class="section-label">⚙️ Configurações da partida (salvas automaticamente)</p>
+            <p class="section-label">⚙️️ Configurações da partida (salvas automaticamente)</p>
             <div class="settings-grid">
                 <select id="gameCategory" class="custom-select">
                     <option value="gospel">Categoria: Gospel</option>
@@ -492,7 +492,6 @@
                     <option value="animals">Animais</option>
                     <option value="movies">Filmes e personagens</option>
                     <option value="professions">Profissões</option>
-                    <option value="bible">Histórias bíblicas</option>
                 </select>
                 <select id="mm-time" class="custom-select">
                     <option value="30">⏱️ 30 s por vez</option>
@@ -522,7 +521,7 @@
             <div class="controls-grid">
                 <button class="btn btn-success" onclick="mimic.act(1)">Acertou ✅</button>
                 <button class="btn btn-danger" id="mm-skip" onclick="mimic.act(0, true)">Passar ⏭️</button>
-                <button class="btn btn-warning" id="mm-pause" onclick="mimic.togglePause()">Pausar ⏸️</button>
+                <button class="btn btn-warning" id="mm-pause" onclick="mimic.togglePause()">Pausar ⏸️️</button>
                 <button class="btn btn-ghost" onclick="mimic.finishTurn()">Encerrar vez ⏹️</button>
             </div>
         </div>
@@ -545,7 +544,6 @@
                 <select id="tb-theme" class="custom-select">
                     <option value="all">Todas as cartas</option>
                     <option value="geral">Geral</option>
-                    <option value="biblico">Bíblico</option>
                 </select>
                 <select id="tb-time" class="custom-select">
                     <option value="45">⏱️ 45 s por vez</option>
@@ -655,9 +653,8 @@
     const MIMICS = {
         actions: ["Escovar os dentes", "Tomar banho", "Cozinhar", "Dirigir", "Dormir", "Chorar", "Rir", "Ler um livro", "Escrever", "Tocar bateria", "Cantar", "Andar de bicicleta", "Fazer compras", "Varrer a casa", "Lavar louça", "Trocar pneu", "Pentear o cabelo", "Tirar selfie", "Pular corda", "Nadar", "Pescar", "Passar roupa", "Fazer bolo", "Tocar violão", "Jogar videogame", "Regar plantas", "Costurar", "Espirrar", "Fazer academia", "Pintar as unhas"],
         animals: ["Leão", "Gato", "Cachorro", "Macaco", "Elefante", "Cobra", "Pinguim", "Sapo", "Cavalo", "Pássaro", "Jacaré", "Tubarão", "Baleia", "Galinha", "Porco", "Canguru", "Girafa", "Coruja", "Polvo", "Tartaruga", "Borboleta", "Urso", "Gorila", "Flamingo", "Caranguejo", "Formiga", "Vaca", "Pato", "Morcego", "Camelo"],
-        movies: ["Homem-Aranha", "Harry Potter", "Titanic", "Matrix", "Star Wars", "O Rei Leão", "Jurassic Park", "Batman", "Vingadores", "Shrek", "Minions", "E.T.", "Senhor dos Anéis", "Frozen", "Toy Story", "Procurando Nemo", "Piratas do Caribe", "Super-Homem", "Mulher-Maravilha", "Pinóquio", "Cinderela", "Tarzan", "Chaves", "Rocky", "Karatê Kid", "Os Incríveis", "Aladdin"],
-        professions: ["Médico", "Professor", "Policial", "Bombeiro", "Cantor", "Astronauta", "Pintor", "Cozinheiro", "Pescador", "Fotógrafo", "Motorista", "Dançarino", "Jogador de Futebol", "Juiz", "Dentista", "Mecânico", "Garçom", "Palhaço", "Mágico", "Pedreiro", "Cabeleireiro", "Jardineiro", "Carteiro", "Piloto de avião", "Veterinário", "Salva-vidas", "Maestro", "Padeiro"],
-        bible: ["Davi e Golias", "Arca de Noé", "Jonas e o grande peixe", "Abertura do Mar Vermelho", "Queda de Jericó", "Sansão derrubando as colunas", "Daniel na cova dos leões", "Zaqueu subindo na árvore", "Jesus andando sobre as águas", "Multiplicação dos pães", "Pesca maravilhosa", "Filho pródigo", "Bom samaritano", "Última ceia", "Batismo de Jesus", "Moisés e as tábuas da lei", "Torre de Babel", "Adão e Eva", "Elias subindo ao céu", "Lázaro saindo do túmulo"]
+        movies: ["Homem-Aranha", "Harry Potter", "Titanic", "Matrix", "Star Wars", "O Rei Leão", "Jurassic Park", "Batman", "Vingadores", "Shrek", "Minions", "E.T.", "Senhor dos Anéis", "Frozen", "Toy Story", "Procurando Nemo", "Piratas do Caribe", "Super-Homem", "Mulher-Maravilha", "Pinóquio", "Cinderela", "Tarzan", "Chaves", "Rocky", "Karatê Kid", "Os Incríveis", "Aladdin", "Avatar", "De Volta para o Futuro", "Gladiador", "O Exterminador do Futuro", "Pantera Negra", "Coringa", "A Era do Gelo", "Forrest Gump", "O Iluminado", "Clube da Luta", "Indiana Jones", "Pulp Fiction", "O Poderoso Chefão", "Divertida Mente", "Shrek 2", "Meu Malvado Favorito", "A Bela e a Fera", "Mulan"],
+        professions: ["Médico", "Professor", "Policial", "Bombeiro", "Cantor", "Astronauta", "Pintor", "Cozinheiro", "Pescador", "Fotógrafo", "Motorista", "Dançarino", "Jogador de Futebol", "Juiz", "Dentista", "Mecânico", "Garçom", "Palhaço", "Mágico", "Pedreiro", "Cabeleireiro", "Jardineiro", "Carteiro", "Piloto de avião", "Veterinário", "Salva-vidas", "Maestro", "Padeiro"]
     };
 
     // Formato: "Palavra: proibida1, proibida2, ..."
@@ -703,38 +700,6 @@
             "Ovo: galinha, gema, clara, frito, casca",
             "Banho: chuveiro, sabonete, água, toalha, limpar",
             "Cinema: filme, pipoca, tela, ingresso, sala"
-        ],
-        biblico: [
-            "Noé: arca, dilúvio, animais, chuva, barco",
-            "Moisés: Egito, mar, tábuas, mandamentos, faraó",
-            "Davi: Golias, funda, rei, pedra, harpa",
-            "Jonas: baleia, peixe, Nínive, fugir, mar",
-            "Sansão: força, cabelo, Dalila, leão, forte",
-            "Daniel: leões, cova, Babilônia, rei, profeta",
-            "Adão: Eva, primeiro, homem, Éden, costela",
-            "Pedro: apóstolo, pescador, negou, galo, Jesus",
-            "Páscoa: ressurreição, cordeiro, ovo, chocolate, domingo",
-            "Maná: céu, deserto, pão, comida, Israel",
-            "Batismo: água, mergulhar, igreja, pastor, rio",
-            "Dízimo: dinheiro, dez, igreja, oferta, dar",
-            "Abraão: pai, Isaque, fé, sacrifício, Sara",
-            "José do Egito: irmãos, túnica, sonhos, vendido, faraó",
-            "Ester: rainha, Mardoqueu, jejum, rei, Hamã",
-            "Jericó: muralhas, cair, trombetas, voltas, Josué",
-            "Torre de Babel: línguas, alta, céu, construir, confusão",
-            "Santa Ceia: pão, vinho, cálice, Jesus, discípulos",
-            "Zaqueu: árvore, baixo, cobrador, subir, impostos",
-            "Bom Samaritano: parábola, ajudar, caminho, ferido, próximo",
-            "Filho Pródigo: pai, voltar, herança, porcos, festa",
-            "Paulo: apóstolo, cartas, Damasco, Saulo, cego",
-            "Pentecostes: Espírito, línguas, fogo, cinquenta, discípulos",
-            "Gideão: trezentos, lã, orvalho, soldados, juiz",
-            "Salomão: sabedoria, rei, templo, Davi, filho",
-            "Elias: fogo, carro, profeta, céu, corvos",
-            "Lázaro: ressuscitou, morto, túmulo, irmão, Marta",
-            "Coral: cantar, vozes, igreja, louvor, regente",
-            "Culto: igreja, domingo, pregação, louvor, pastor",
-            "Bíblia: livro, sagrado, versículo, Palavra, ler"
         ]
     };
 
@@ -742,7 +707,7 @@
         const i = s.indexOf(':');
         return { w: s.slice(0, i).trim(), f: s.slice(i + 1).split(',').map(x => x.trim()) };
     });
-    const TABU = { geral: parseCards(TABU_RAW.geral), biblico: parseCards(TABU_RAW.biblico) };
+    const TABU = { geral: parseCards(TABU_RAW.geral) };
 
     // =====================================================================
     // UTILITÁRIOS
@@ -1004,12 +969,12 @@
         };
         const roster = createRoster({
             key: 'arena:g1:players',
-            inputEl: $('playerName'), addBtn: $('addPlayerBtn'),
-            listEl: $('playersList'), boardEl: $('leaderboardGame1'),
+            inputEl: $('playerName'), addBtn:$('addPlayerBtn'),
+            listEl: $('playersList'), boardEl:$('leaderboardGame1'),
             onChange: () => { if (!$('roundActions').hidden) showActions(); }
         });
 
-        const catSel = $('gameCategory'), maxSel = $('maxRounds');
+        const catSel = $('gameCategory'), maxSel =$('maxRounds');
         catSel.value = store.get('arena:g1:cat', 'gospel');
         maxSel.value = store.get('arena:g1:max', '10');
         if (!catSel.value) catSel.value = 'gospel';
@@ -1053,8 +1018,7 @@
             timerEl.hidden = true;
             $('roundActions').hidden = true;
             $('spinBtn').disabled = true;
-            $('currentWord').textContent = '...';
-            $('currentWord').style.fontSize = '2rem';
+            $('currentWord').textContent = '...';$('currentWord').style.fontSize = '2rem';
 
             rotation += 1800 + Math.floor(Math.random() * 720);
             $('wheel').style.transform = `rotate(${rotation}deg)`;
@@ -1121,8 +1085,7 @@
             $('roundActions').hidden = true;
             $('rouletteArea').hidden = true;
             $('spinBtn').hidden = true;
-            $('winnerDisplay').textContent = winnerText(roster.list);
-            $('winnerDisplay').hidden = false;
+            $('winnerDisplay').textContent = winnerText(roster.list);$('winnerDisplay').hidden = false;
             $('newMatchBtn').hidden = false;
         }
 
@@ -1130,7 +1093,7 @@
             $('rouletteArea').hidden = false;
             $('winnerDisplay').hidden = true;
             $('newMatchBtn').hidden = true;
-            if ($('roundActions').hidden) $('spinBtn').hidden = false;
+            if ($('roundActions').hidden)$('spinBtn').hidden = false;
         }
 
         function newMatch(ask) {
@@ -1186,8 +1149,8 @@
 
         const roster = createRoster({
             key: `${K}:teams`,
-            inputEl: $('name'), addBtn: $('add'),
-            listEl: $('list'), boardEl: $('board'),
+            inputEl: $('name'), addBtn:$('add'),
+            listEl: $('list'), boardEl:$('board'),
             onChange: refresh
         });
         const timer = createTimer({ el: $('timer'), onEnd: finishTurn });
@@ -1236,8 +1199,7 @@
                 return;
             }
             active = true; paused = false; points = 0; skips = 0;
-            $('points').textContent = '0';
-            $('start').hidden = true;
+            $('points').textContent = '0';$('start').hidden = true;
             $('live').hidden = false;
             setPauseBtn();
             updateSkipLabel();
@@ -1277,12 +1239,11 @@
             const t = teams()[turn];
             if (t) roster.addScore(turn, points);
             const plural = Math.abs(points) === 1 ? 'ponto' : 'pontos';
-            $('card').classList.remove('blurred');
-            $('card').replaceChildren(h('div', 'secret-word result',
+            $('card').classList.remove('blurred');$('card').replaceChildren(h('div', 'secret-word result',
                 `⏰ ${t ? t.name : 'Equipe'} fez ${points} ${plural}!`));
             $('live').hidden = true;
             $('start').hidden = false;
-            $('timer').textContent = $('time').value;
+            $('timer').textContent =$('time').value;
             turn = teams().length ? (turn + 1) % teams().length : 0;
             store.set(`${K}:turn`, turn);
             refresh();
@@ -1294,9 +1255,8 @@
             timer.stop();
             $('live').hidden = true;
             $('start').hidden = false;
-            $('card').classList.remove('blurred');
-            $('card').replaceChildren(h('div', 'secret-word neutral', 'Clique em começar'));
-            $('timer').textContent = $('time').value;
+            $('card').classList.remove('blurred');$('card').replaceChildren(h('div', 'secret-word neutral', 'Clique em começar'));
+            $('timer').textContent =$('time').value;
         }
 
         function resetScores() {
@@ -1318,7 +1278,7 @@
 
         refresh();
         updateDeckInfo();
-        $('timer').textContent = $('time').value;
+        $('timer').textContent =$('time').value;
 
         return { start, act, togglePause, pause, finishTurn, resetScores, clearTeams };
     }
@@ -1345,9 +1305,8 @@
     // JOGO 3: TABU
     // =====================================================================
     const tabuDecks = {
-        all: new Deck('tb-all', [...TABU.geral, ...TABU.biblico], c => c.w),
-        geral: new Deck('tb-geral', TABU.geral, c => c.w),
-        biblico: new Deck('tb-biblico', TABU.biblico, c => c.w)
+        all: new Deck('tb-all', [...TABU.geral], c => c.w),
+        geral: new Deck('tb-geral', TABU.geral, c => c.w)
     };
 
     const tabu = createTurnGame({
