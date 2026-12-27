@@ -165,6 +165,9 @@
         /* --- PARTIDA --- */
         #play { height: 100vh; height: 100dvh; gap: .8rem; overflow: hidden; }
         .top { display: flex; align-items: center; gap: .8rem; }
+        .top-btn { flex: none; display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 3.1rem; font-size: .8rem; font-weight: 700; line-height: 1.1; }
+        .top-btn:active:not(:disabled) .icon-btn { background: var(--ink); }
+        .top-btn:disabled { opacity: .45; }
         .top-info { flex: 1; min-width: 0; }
         .top-team { font: 800 1.35rem/1.15 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .top-round { font-size: .9rem; }
@@ -222,6 +225,9 @@
 
         .mini .gone { opacity: .7; text-decoration: line-through; }
 
+        .tab-live { position: relative; }
+        .tab-live::after { content: ''; position: absolute; top: .35rem; right: .45rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--sun); border: 1px solid var(--ink); }
+
         /* --- BOMBA --- */
         .bomb-wrap { width: 100%; height: 100%; display: grid; place-items: center; container-type: size; }
         .bomb { position: relative; width: min(100cqw, 84cqh, 26rem); aspect-ratio: 200 / 236; }
@@ -262,7 +268,7 @@
 
         .toast {
             position: fixed; z-index: 60; left: 50%; bottom: 6.5rem; transform: translateX(-50%);
-            max-width: 90vw; padding: .7rem 1.1rem; border-radius: 12px;
+            width: max-content; max-width: 90vw; padding: .7rem 1.1rem; border-radius: 12px;
             background: var(--ink); color: #fff; font-weight: 600; text-align: center;
             opacity: 0; pointer-events: none; transition: opacity .2s;
         }
@@ -288,6 +294,7 @@
             .forbidden li { font-size: 1.05rem; line-height: 1.25; }
         }
         /* Celulares pequenos */
+        @media (max-width: 360px) { .top { gap: .55rem; } .top-team { font-size: 1.1rem; } }
         @media (orientation: portrait) and (max-height: 620px) {
             .forbidden { margin-top: .4rem; padding-top: .4rem; }
             .forbidden li { line-height: 1.25; }
@@ -335,13 +342,18 @@
     <!-- ================= PARTIDA ================= -->
     <main class="screen" id="play" hidden>
         <div class="top">
+            <button class="top-btn" id="homeBtn">
+                <span class="icon-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2.5 11.2l1.4 1.6L5 11.9V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-8.1l1.1.9 1.4-1.6z"/></svg></span>
+                Menu
+            </button>
             <div class="top-info">
                 <div class="top-team" id="topTeam"></div>
                 <div class="top-round" id="topRound"></div>
             </div>
             <div class="top-points" id="topPoints"><b id="points">0</b><span id="pointsLabel">pontos</span></div>
-            <button class="icon-btn" id="pauseBtn" aria-label="Pausar">
-                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+            <button class="top-btn" id="pauseBtn">
+                <span class="icon-btn"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></span>
+                Pausar
             </button>
         </div>
         <div class="clock" id="clock">
@@ -1167,6 +1179,7 @@
             s.played = s.played.filter(x => x !== id);
             s.out = s.out.filter(x => x !== id);
             if (s.last?.team === id) s.last = null;
+            if (s.live?.team === id) { DECKS[g].putBack(s.live.card); s.live = null; }
             closeRound(g);
             if (!teams.length) S[g] = freshState();
             saveState(g);
@@ -1226,8 +1239,16 @@
     function show(name) {
         ['menu', 'play', 'result', 'final'].forEach(id => { $(id).hidden = id !== name; });
         window.scrollTo(0, 0);
+        if (name === 'play') $('toast').classList.remove('show');
         name === 'play' ? wake.on() : wake.off();
+        // O botão "voltar" do celular leva ao menu, em vez de fechar o jogo
+        try { if (name !== 'menu' && !history.state?.arena) history.pushState({ arena: 1 }, ''); } catch {}
     }
+    window.addEventListener('popstate', () => {
+        if (!$('menu').hidden) return;
+        if ($('pauseDlg').open) $('pauseDlg').close();
+        leave();
+    });
 
     function setGame(g) {
         game = g;
@@ -1262,7 +1283,13 @@
 
     function renderMenu() {
         const def = GAMES[game];
-        document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === game));
+        document.querySelectorAll('#tabs button').forEach(b => {
+            b.setAttribute('aria-selected', b.dataset.g === game);
+            // Bolinha amarela: tem rodada guardada nesse jogo
+            const live = !!S[b.dataset.g].live;
+            b.classList.toggle('tab-live', live);
+            b.title = live ? 'Rodada em andamento' : '';
+        });
         $('rule').textContent = def.rule;
         renderTeams();
         renderSettings();
@@ -1279,7 +1306,7 @@
             const row = h('div', 'team-row');
             const n = bomb && !free ? Math.max(0, lives(t.id)) : score(game, t.id);
             const name = h('span', 'team-name', (top > 0 && n === top ? '👑 ' : '') + t.name);
-            if (next && next.id === t.id && teams.length > 1) name.append(h('span', 'team-next', 'próxima'));
+            if (next && next.id === t.id && teams.length > 1) name.append(h('span', 'team-next', S[game].live ? 'na vez' : 'próxima'));
             const del = button('team-del', '✕', () => removeTeam(t.id));
             del.setAttribute('aria-label', `Remover ${t.name}`);
             row.append(name, h('span', 'team-score', n), del);
@@ -1328,7 +1355,8 @@
 
         const next = nextTeam(game);
         $('startBtn').textContent =
-            isOver(game) ? 'Ver resultado final'
+            s.live && def.turns ? `Continuar vez de ${teamName(s.live.team)}`
+            : isOver(game) ? 'Ver resultado final'
             : def.turns ? (next ? `Começar: vez de ${next.name}` : 'Começar')
             : started(game) ? `Continuar na rodada ${s.round}` : 'Começar';
     }
@@ -1345,6 +1373,7 @@
             if (!addTeam($('teamInput').value)) return;
             $('teamInput').value = '';
         }
+        if (S[game].live && GAMES[game].turns) return resumeTurn();
         if (isOver(game)) return showFinal();
         play();
     });
@@ -1360,10 +1389,40 @@
         timer.stop();
         renderMenu();
         show('menu');
+        try { if (history.state?.arena) history.back(); } catch {}
+    }
+
+    // Volta ao menu no meio da rodada: tudo fica guardado para continuar depois
+    function leave() {
+        clearTimeout(waiting);
+        clearTimeout(tickId);
+        const live = S[game].live;
+        if (live) {
+            if (phase === 'run') { timer.pause(); live.left = timer.left; }
+            live.parked = true;
+            saveState();
+            toast('Rodada guardada');
+        }
+        $('actions').inert = false;
+        $('pauseBtn').disabled = false;
+        goMenu();
+    }
+    $('homeBtn').addEventListener('click', leave);
+
+    function resumeTurn() {
+        const live = S[game].live;
+        delete live.parked;
+        setupTurnScreen(live.team);
+        show('play');
+        phase = 'run';
+        timer.left = live.left;
+        showCard();
+        timer.start(live.left, live.total, () => finishTurn(true));
     }
 
     function endMatch() {
         S[game].ended = true;
+        S[game].live = null;
         saveState();
         showFinal();
     }
@@ -1398,6 +1457,7 @@
     let phase = 'idle';
     let shownAt = 0;                 // quando a carta atual apareceu
     let waiting = null;              // espera em andamento (contagem ou roleta)
+    let tickId = null;               // tique-taque da bomba
     const tooSoon = () => Date.now() - shownAt < 350; // toque duplo
 
     const roundText = g => maxRounds(g) === Infinity ? `Rodada ${S[g].round}` : `Rodada ${S[g].round} de ${maxRounds(g)}`;
@@ -1430,7 +1490,6 @@
             return;
         }
         const total = Number(cfg(game, 'time')) * 1000;
-        S[game].last = null;
         setupTurnScreen(team.id);
         $('points').textContent = '0';
         $('pointsLabel').textContent = 'pontos';
@@ -1445,6 +1504,7 @@
             if (n === 0) {
                 $('actions').inert = false;
                 $('pauseBtn').disabled = false;
+                S[game].last = null;
                 S[game].live = { team: team.id, log: [], card: null, left: total, total };
                 phase = 'run';
                 deal();
@@ -1603,12 +1663,14 @@
     function spin() {
         if (phase !== 'wheel') return;
         phase = 'spin';
+        $('pauseBtn').disabled = true;
         rotation += 1440 + Math.floor(Math.random() * 720);
         $('wheel').style.transform = `rotate(${rotation}deg)`;
         $('hub').textContent = '...';
         $('actions').querySelectorAll('button').forEach(b => { b.disabled = true; });
         waiting = setTimeout(() => {
             if (phase !== 'spin') return;
+            $('pauseBtn').disabled = false;
             newWord();
             if (document.hidden) pause();
         }, 2700);
@@ -1702,7 +1764,6 @@
         }
         return `<svg viewBox="0 0 200 236" aria-hidden="true"><polygon points="${p.join(' ')}" fill="var(--sun)"/></svg>`;
     })();
-    let tickId = null;
 
     function paintBomb(word, note, blast) {
         const wrap = h('div', 'bomb-wrap'), bomb = h('div', 'bomb' + (blast ? ' blast' : ''));
@@ -1889,11 +1950,12 @@
         const close = fn => () => { $('pauseDlg').close(); fn?.(); };
         const list = [button('btn go', 'Continuar', close())];
         if (def.turns) {
+            list.push(button('btn plain', 'Voltar ao menu', close(leave)));
             list.push(button('btn plain', 'Encerrar a vez e somar os pontos', close(() => finishTurn(false))));
             list.push(button('btn plain', 'Cancelar a vez sem pontos', close(cancelTurn)));
         } else {
             if (game === 'bb' && phase === 'run') list.push(button('btn plain', 'Trocar o desafio', close(swapBomb)));
-            list.push(button('btn plain', 'Voltar ao menu', close(goMenu)));
+            list.push(button('btn plain', 'Voltar ao menu', close(leave)));
             if (started(game)) list.push(button('btn plain', 'Encerrar partida', close(() => { s.live = null; endMatch(); })));
         }
         $('pauseBtns').replaceChildren(...list);
@@ -1975,17 +2037,14 @@
         if (S[g].live && !DECKS[g].item(S[g].live.card)) { S[g].live = null; saveState(g); }
     });
 
-    const pending = TURN_GAMES.find(g => S[g].live);
+    const pending = TURN_GAMES.find(g => S[g].live && !S[g].live.parked);
     setGame(pending || game);
     renderMenu();
     if (pending) {
-        const live = S[game].live;
-        setupTurnScreen(live.team);
-        show('play');
-        phase = 'run';
-        showCard();
-        timer.start(live.left, live.total, () => finishTurn(true));
+        resumeTurn();
         pause();
+    } else {
+        try { if (history.state?.arena) history.replaceState(null, ''); } catch {}
     }
     </script>
 </body>
