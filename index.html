@@ -2,604 +2,397 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#5a23b8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Arena">
     <title>Arena</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
     <style>
+        /* Fonte dos títulos. Sem internet, o jogo usa a fonte do aparelho. */
+        @font-face {
+            font-family: 'Paytone One';
+            src: url('https://cdn.jsdelivr.net/npm/@fontsource/paytone-one@6.0.0/files/paytone-one-latin-400-normal.woff2') format('woff2');
+            font-weight: 100 900;
+            font-display: swap;
+        }
+
+        /* --- CORES: cada jogo tem a cor da sua "mesa" --- */
         :root {
-            --bg-primary: #0f172a;
-            --bg-card: #1e293b;
-            --accent: #8b5cf6;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --info: #38bdf8;
+            --table: #5a23b8;
+            --deep: #3f1588;
+            --tint: #ece4ff;
+            --ink: #1d1235;
+            --ink-soft: #5d5474;
+            --paper: #ffffff;
+            --sun: #ffd02e;
+            --sun-deep: #c08a00;
+            --ok: #0b7a43;
+            --ok-deep: #06502b;
+            --bad: #b3123f;
+            --display: 'Paytone One', system-ui, -apple-system, sans-serif;
+            --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
+        body[data-game="mm"] { --table: #07609a; --deep: #04426c; --tint: #dcefff; }
+        body[data-game="tb"] { --table: #b3123f; --deep: #7e0828; --tint: #ffe3ea; }
+        body[data-game="bb"] { --table: #b5420a; --deep: #7d2a03; --tint: #ffe9db; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         [hidden] { display: none !important; }
 
         body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
+            background: var(--table);
+            color: #fff;
+            font-family: var(--body);
+            font-size: 1rem;
+            line-height: 1.4;
             min-height: 100vh;
+            min-height: 100dvh;
+            transition: background-color .25s;
+        }
+        button, input, select { font: inherit; color: inherit; }
+        button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+        :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+        .screen {
+            width: 100%;
+            max-width: 560px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: max(1rem, env(safe-area-inset-top)) 1.1rem max(1rem, env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            align-items: center;
-            padding: 1rem;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 1rem;
-            width: 100%;
-            max-width: 500px;
-        }
-
-        h1 {
-            font-size: 2rem;
-            background: linear-gradient(to right, #c084fc, #f43f5e);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-top: 0.5rem;
-        }
-
-        h4 { margin-bottom: 0.5rem; text-align: center; color: var(--accent); }
-
-        /* --- ABAS --- */
-        .nav-tabs {
-            display: flex;
-            gap: 0.35rem;
-            width: 100%;
-            max-width: 500px;
-            margin-bottom: 1rem;
-            background: var(--bg-card);
-            padding: 0.35rem;
-            border-radius: 12px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 0.7rem 0.3rem;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 0.85rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-        }
-
-        .tab-btn.active { background: var(--accent); color: white; }
-
-        .game-container {
-            display: none;
-            width: 100%;
-            max-width: 500px;
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.25rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            animation: fadeIn 0.3s ease;
-        }
-
-        .game-container.active { display: block; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* --- CONFIGURAÇÕES E EQUIPES --- */
-        .section-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.8rem;
-        }
-
-        .settings-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .custom-select {
-            width: 100%;
-            padding: 0.8rem;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(0,0,0,0.3);
-            color: white;
-            font-size: 0.9rem;
-            outline: none;
-            appearance: none;
-        }
-
-        .players-setup-area {
-            background: rgba(0,0,0,0.15);
-            padding: 1rem;
-            border-radius: 12px;
-            margin-bottom: 1.25rem;
-            border: 1px dashed rgba(255,255,255,0.1);
-        }
-
-        .input-group {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .input-group input {
-            flex: 1;
-            min-width: 0;
-            padding: 0.9rem;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(0,0,0,0.3);
-            color: white;
-            font-size: 1rem;
-            outline: none;
-        }
-
-        .input-group .btn { width: auto; margin-top: 0; padding: 0 1.5rem; }
-
-        .players-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .player-badge {
-            background: rgba(139, 92, 246, 0.2);
-            border: 1px solid var(--accent);
-            padding: 0.4rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .remove-btn {
-            background: none;
-            border: none;
-            color: var(--danger);
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-
-        .round-info, .turn-banner {
-            text-align: center;
-            font-size: 0.95rem;
-            color: var(--warning);
-            font-weight: bold;
-            margin-bottom: 0.75rem;
-        }
-
-        .deck-info {
-            text-align: center;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin: 0.25rem 0 0.75rem;
-        }
-
-        .round-actions {
-            background: rgba(0,0,0,0.2);
-            padding: 1rem;
-            border-radius: 12px;
-            margin-top: 1rem;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .leaderboard-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.6rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            font-size: 1rem;
-        }
-        .leaderboard-item:last-child { border-bottom: none; }
-        .leaderboard-item.current { color: var(--warning); }
-
-        .muted-msg {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-        }
-
-        /* --- ROLETA --- */
-        .roulette-wrapper {
-            position: relative;
-            width: 240px;
-            height: 240px;
-            margin: 0 auto 0.5rem auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .roulette-pointer {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0; height: 0;
-            border-left: 12px solid transparent;
-            border-right: 12px solid transparent;
-            border-bottom: 20px solid #f43f5e;
-            z-index: 10;
-        }
-
-        .roulette-wheel {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: conic-gradient(
-                #8b5cf6 0deg 60deg, #6d28d9 60deg 120deg,
-                #f43f5e 120deg 180deg, #be123c 180deg 240deg,
-                #38bdf8 240deg 300deg, #0369a1 300deg 360deg
-            );
-            transition: transform 3s cubic-bezier(0.15, 0.90, 0.15, 1);
-            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
-        }
-
-        .roulette-center {
-            position: relative;
-            z-index: 5;
-            width: 150px;
-            height: 150px;
-            background: var(--bg-primary);
-            border: 4px solid var(--bg-card);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-        }
-
-        .word-display {
-            font-size: 1.2rem;
-            font-weight: 700;
-            text-align: center;
-            padding: 0.5rem;
-            color: #fff;
-            word-wrap: break-word;
         }
 
         /* --- BOTÕES --- */
         .btn {
-            width: 100%;
-            padding: 0.9rem;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: transform 0.1s;
-            margin-top: 0.5rem;
-        }
-
-        .btn:active { transform: scale(0.96); }
-        .btn:disabled { opacity: 0.5; }
-        .btn-primary { background: var(--accent); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-warning { background: var(--warning); color: #000; }
-        .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text-main); }
-        .btn-outline { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
-        .btn-sm { padding: 0.55rem; font-size: 0.85rem; }
-
-        .btn-row, .controls-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-        }
-        .btn-row .btn, .controls-grid .btn { margin-top: 0; }
-        .full-width { grid-column: span 2; }
-
-        /* --- TEMPORIZADOR --- */
-        .timer-display {
-            font-size: 3rem;
-            font-weight: 800;
-            text-align: center;
-            color: #f43f5e;
-            margin: 0.5rem 0;
-            font-variant-numeric: tabular-nums;
-        }
-        .timer-display.small { font-size: 1.6rem; }
-        .timer-display.urgent { animation: pulse 1s infinite; }
-        @keyframes pulse { 50% { opacity: 0.45; } }
-
-        /* --- CARTAS (MÍMICA / TABU) --- */
-        .card-area {
-            min-height: 8rem;
+            --face: #fff; --edge: var(--deep); --label: var(--ink);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0.75rem 0;
-            transition: filter 0.2s;
-        }
-        .card-area.blurred { filter: blur(14px); }
-
-        .secret-word {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--info);
-            text-align: center;
-        }
-        .secret-word.neutral { font-size: 1.1rem; color: var(--text-muted); }
-        .secret-word.result { font-size: 1.3rem; color: var(--success); }
-
-        .tabu-card {
             width: 100%;
-            background: rgba(0,0,0,0.25);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 12px;
-            padding: 1rem;
+            min-height: 3.5rem;
+            padding: .6rem 1rem;
+            border-radius: 14px;
+            background: var(--face);
+            color: var(--label);
+            box-shadow: 0 5px 0 var(--edge);
+            font-family: var(--display);
+            font-weight: 800;
+            font-size: 1.15rem;
+            line-height: 1.15;
             text-align: center;
+            overflow-wrap: break-word;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform .06s, box-shadow .06s, opacity .2s;
         }
-        .tabu-word { font-size: 1.7rem; font-weight: 800; color: var(--info); margin-bottom: 0.75rem; }
-        .tabu-label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-bottom: 0.4rem;
-        }
-        .tabu-list { list-style: none; display: grid; gap: 0.3rem; }
-        .tabu-list li {
-            color: #fca5a5;
-            font-weight: 600;
-            background: rgba(239,68,68,0.12);
-            border-radius: 8px;
-            padding: 0.35rem;
-        }
+        .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+        .btn:disabled { opacity: .45; cursor: default; }
+        .btn.go { --face: var(--sun); --edge: var(--sun-deep); }
+        .btn.ok { --face: var(--ok); --edge: var(--ok-deep); --label: #fff; }
+        .btn.dark { --face: var(--ink); --edge: #000; --label: #fff; }
+        .btn.soft { --face: var(--deep); --label: #fff; box-shadow: none; }
+        .btn.soft:active:not(:disabled) { box-shadow: none; }
+        .btn.big { min-height: 4.75rem; font-size: 1.45rem; }
 
-        .score-board {
-            display: flex;
-            flex-direction: column;
-            background: rgba(0,0,0,0.2);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
+        .link {
+            min-height: 2.75rem;
+            padding: .4rem .6rem;
+            color: #fff;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-size: .95rem;
         }
-        .score-board.row { flex-direction: row; justify-content: space-between; align-items: center; }
-        .score-board.row strong { font-size: 1.1rem; }
+        .icon-btn {
+            flex: none;
+            width: 2.9rem;
+            height: 2.9rem;
+            border-radius: 50%;
+            background: var(--deep);
+            display: grid;
+            place-items: center;
+        }
+        .icon-btn svg { width: 1.4rem; height: 1.4rem; }
 
-        .winner-msg {
-            color: var(--success);
-            font-size: 1.2rem;
-            text-align: center;
-            font-weight: bold;
-            margin: 1rem 0;
-            animation: fadeIn 0.5s ease;
+        /* --- PAPEL: placar, cartas e resultado --- */
+        .paper { background: var(--paper); color: var(--ink); border-radius: 18px; }
+
+        /* --- MENU --- */
+        .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: .9rem; }
+        .brand h1 { font: 800 1.9rem/1 var(--display); }
+
+        .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; padding: .3rem; border-radius: 16px; background: var(--deep); }
+        .tabs button { min-height: 3.6rem; padding: .3rem .1rem; border-radius: 12px; font-weight: 700; font-size: clamp(.8rem, 3.7vw, .95rem); line-height: 1.25; white-space: nowrap; }
+        .tab-icon { display: block; font-size: 1.25rem; line-height: 1.3; }
+        .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); }
+
+        .rule { font: 800 1.5rem/1.2 var(--display); margin: 1.4rem 0 1.1rem; text-wrap: balance; }
+
+        .teams { padding: 1rem 1.1rem 1.1rem; }
+        .teams-head { display: flex; justify-content: space-between; font-size: .9rem; color: var(--ink-soft); }
+        .team-row { display: flex; align-items: center; gap: .6rem; min-height: 3rem; border-bottom: 1px solid var(--tint); }
+        .team-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+        .team-next { font-weight: 600; font-size: .8rem; background: var(--sun); border-radius: 6px; padding: .1rem .4rem; margin-left: .4rem; white-space: nowrap; }
+        .team-score { font: 800 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
+        .team-del { width: 2.75rem; height: 2.75rem; margin-right: -.7rem; color: var(--ink-soft); font-size: 1.05rem; }
+        .teams-empty { padding: .8rem 0; color: var(--ink-soft); }
+        .add { display: flex; gap: .5rem; margin-top: .9rem; }
+        .add input {
+            flex: 1; min-width: 0; min-height: 3rem; padding: 0 .9rem;
+            border: 2px solid var(--table); border-radius: 12px; background: #fff; color: var(--ink);
         }
+        .add input::placeholder { color: var(--ink-soft); opacity: 1; }
+        .add button { min-height: 3rem; padding: 0 1rem; border-radius: 12px; background: var(--table); color: #fff; font-weight: 700; }
+
+        .settings { margin: 1.1rem 0 .4rem; }
+        .setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; border-bottom: 1px solid var(--deep); }
+        .setting span { font-weight: 600; }
+        .setting select {
+            appearance: none; -webkit-appearance: none;
+            max-width: 65%; min-height: 2.75rem; padding: 0 2.3rem 0 .9rem;
+            border: 0; border-radius: 10px; color: #fff; font-weight: 700; text-overflow: ellipsis;
+            background: var(--deep) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'><path d='M1 1.5l5 5 5-5'/></svg>") no-repeat right .85rem center / .75rem;
+        }
+        .setting option { background: #fff; color: var(--ink); }
+        .deck-info { font-size: .9rem; margin-top: .7rem; }
+        .menu-links { display: flex; flex-wrap: wrap; justify-content: space-between; margin: .3rem -.6rem .8rem; }
+
+        .stick { position: sticky; bottom: 0; margin: auto -1.1rem 0; padding: .8rem 1.1rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--table); transition: background-color .25s; }
+
+        /* --- PARTIDA --- */
+        #play { height: 100vh; height: 100dvh; gap: .8rem; overflow: hidden; }
+        .top { display: flex; align-items: center; gap: .8rem; }
+        .top-info { flex: 1; min-width: 0; }
+        .top-team { font: 800 1.35rem/1.15 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .top-round { font-size: .9rem; }
+        .top-points { text-align: center; line-height: 1; }
+        .top-points b { display: block; font: 800 1.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
+        .top-points span { font-size: .8rem; }
+
+        .clock { display: flex; align-items: center; gap: .9rem; }
+        .clock-num { min-width: 1.4em; font: 800 2.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
+        .clock-bar { flex: 1; height: .9rem; border-radius: 99px; background: var(--deep); overflow: hidden; }
+        .clock-bar i { display: block; height: 100%; border-radius: 99px; background: #fff; transform-origin: left; }
+        .clock.urgent .clock-num { color: var(--sun); }
+        .clock.urgent .clock-bar i { background: var(--sun); }
+
+        .stage { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: .4rem .5rem .9rem; }
+
+        /* A carta fica em cima de um monte */
+        .card { position: relative; width: 100%; height: 100%; max-height: 27rem; }
+        .card::before, .card::after { content: ''; position: absolute; inset: 0; border-radius: 22px; background: var(--tint); }
+        .card::before { transform: rotate(-2.2deg) translateY(5px); background: var(--deep); }
+        .card::after { transform: rotate(1.4deg) translateY(3px); }
+        .card-face {
+            position: relative; z-index: 1; height: 100%; padding: 1.1rem;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 22px; background: var(--paper); color: var(--ink); text-align: center; overflow: hidden;
+        }
+        .card-face.deal { animation: deal .22s ease-out; }
+        @keyframes deal { from { transform: translateX(35%) rotate(7deg); opacity: 0; } }
+        .word { width: 100%; font-family: var(--display); font-weight: 800; line-height: 1.08; }
+        .count { font: 800 8rem/1 var(--display); color: var(--table); }
+        .count-note { color: var(--ink-soft); margin-top: .5rem; }
+        .forbidden { width: 100%; margin-top: .9rem; padding-top: .8rem; border-top: 3px solid var(--table); }
+        .forbidden p { color: var(--ink-soft); font-size: .9rem; margin-bottom: .2rem; }
+        .forbidden ul { list-style: none; }
+        .forbidden li { font-weight: 700; font-size: clamp(1.1rem, 3.1dvh, 1.5rem); line-height: 1.38; color: var(--bad); }
+
+        .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem .7rem; }
+        .actions .full { grid-column: 1 / -1; }
+        .actions-title { font-weight: 700; text-align: center; }
+        .winners { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: .8rem .7rem; max-height: 38dvh; overflow-y: auto; padding-bottom: 6px; }
+        .winners .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+        /* --- ROLETA --- */
+        .wheel-box { position: relative; width: min(74vw, 38dvh, 20rem); aspect-ratio: 1; }
+        .wheel {
+            position: absolute; inset: 0; border-radius: 50%; border: 8px solid var(--deep);
+            background: repeating-conic-gradient(#fff 0 30deg, #a47bf0 30deg 60deg, var(--sun) 60deg 90deg, #7d47dd 90deg 120deg);
+            transition: transform 2.6s cubic-bezier(.12, .85, .15, 1);
+        }
+        .wheel-pin { position: absolute; z-index: 2; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 17px solid transparent; border-top: 30px solid var(--ink); border-bottom: 0; }
+        .wheel-hub { position: absolute; inset: 27%; border-radius: 50%; background: var(--deep); display: grid; place-items: center; font: 800 1.4rem/1.1 var(--display); text-align: center; }
+
+        .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; max-height: 6.5rem; overflow-y: auto; }
+        .mini b { font-family: var(--display); font-weight: 800; margin-left: .25rem; }
+
+        .mini .gone { opacity: .7; text-decoration: line-through; }
+
+        /* --- BOMBA --- */
+        .bomb-wrap { width: 100%; height: 100%; display: grid; place-items: center; container-type: size; }
+        .bomb { position: relative; width: min(100cqw, 84cqh, 26rem); aspect-ratio: 200 / 236; }
+        .bomb svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        .bomb-in { position: absolute; left: 13%; width: 74%; top: 29%; height: 57%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+        .bomb-note { font-weight: 700; font-size: 1.1rem; color: var(--sun); }
+        .bomb.blast { animation: blast .35s cubic-bezier(.2, 1.6, .4, 1); }
+        .bomb.blast .bomb-in { top: 22%; height: 56%; color: var(--ink); }
+        @keyframes blast { from { transform: scale(.2) rotate(-25deg); } }
+        .spark { transform-box: fill-box; transform-origin: center; animation: spark .5s steps(2) infinite; }
+        @keyframes spark { to { transform: rotate(40deg) scale(.8); } }
+        .pass { text-align: center; font: 800 1.25rem/1.2 var(--display); padding: .4rem 0 1rem; }
+
+        /* --- RESULTADO DA VEZ E FINAL --- */
+        .headline { font: 800 2.1rem/1.1 var(--display); margin: .6rem 0 .3rem; text-wrap: balance; overflow-wrap: anywhere; }
+        .sub { margin-bottom: 1rem; }
+        .review { padding: .3rem 1.1rem; margin-bottom: 1.1rem; }
+        .review button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .8rem; min-height: 3rem; border-bottom: 1px solid var(--tint); text-align: left; font-weight: 700; }
+        .review button:last-child { border-bottom: 0; }
+        .tag { flex: none; min-width: 6.4rem; padding: .2rem .5rem; border-radius: 7px; font-size: .88rem; text-align: center; background: var(--tint); }
+        .tag.ok { background: var(--ok); color: #fff; }
+        .tag.tabu { background: var(--ink); color: #fff; }
+        .rank { padding: .3rem 1.1rem; margin-bottom: 1.1rem; }
+        .rank-row { display: flex; align-items: center; gap: .8rem; min-height: 3.2rem; border-bottom: 1px solid var(--tint); }
+        .rank-row:last-child { border-bottom: 0; }
+        .rank-pos { width: 2.1rem; color: var(--ink-soft); font-weight: 700; }
+        .rank-row.first .team-name { font: 800 1.35rem/1.2 var(--display); }
+        .stick .btn + .link { display: block; margin: .3rem auto 0; }
+        .stick .link { display: block; margin: .3rem auto 0; }
+
+        /* --- JANELAS --- */
+        dialog { margin: auto; width: min(24rem, calc(100vw - 2.2rem)); padding: 1.4rem 1.3rem 1.5rem; border: 0; border-radius: 22px; background: #fff; color: var(--ink); }
+        dialog::backdrop { background: var(--deep); opacity: .82; }
+        dialog h2 { font: 800 1.5rem/1.15 var(--display); margin-bottom: .4rem; overflow-wrap: anywhere; }
+        dialog p { color: var(--ink-soft); margin-bottom: 1.1rem; }
+        dialog .btn + .btn { margin-top: .9rem; }
+        dialog .btn.plain { --face: var(--tint); box-shadow: none; }
 
         .toast {
-            position: fixed;
-            bottom: 1.5rem;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #334155;
-            padding: 0.7rem 1rem;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            opacity: 0;
-            transition: opacity 0.2s;
-            pointer-events: none;
-            z-index: 50;
-            max-width: 90vw;
-            text-align: center;
+            position: fixed; z-index: 60; left: 50%; bottom: 6.5rem; transform: translateX(-50%);
+            max-width: 90vw; padding: .7rem 1.1rem; border-radius: 12px;
+            background: var(--ink); color: #fff; font-weight: 600; text-align: center;
+            opacity: 0; pointer-events: none; transition: opacity .2s;
         }
         .toast.show { opacity: 1; }
+
+        .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
+        .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall 2.6s ease-in forwards; }
+        @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
+
+        /* Celular deitado: carta de um lado, botões do outro */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #play { max-width: 960px; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); gap: .5rem 1.2rem; }
+            #play .top { grid-column: 2; }
+            #play .clock { grid-column: 2; }
+            #play .stage { grid-column: 1; grid-row: 1 / -1; }
+            #play .actions { grid-column: 2; align-content: end; }
+            .btn.big { min-height: 3.5rem; font-size: 1.2rem; }
+            .btn { min-height: 2.75rem; }
+            .winners { max-height: 36dvh; }
+            .actions .btn { font-size: 1rem; }
+            .wheel-box { width: 70dvh; }
+            .forbidden { margin-top: .4rem; padding-top: .4rem; }
+            .forbidden li { font-size: 1.05rem; line-height: 1.25; }
+        }
+        /* Celulares pequenos */
+        @media (orientation: portrait) and (max-height: 620px) {
+            .forbidden { margin-top: .4rem; padding-top: .4rem; }
+            .forbidden li { line-height: 1.25; }
+            .btn.big { min-height: 4rem; }
+        }
+        @media (min-width: 700px) and (min-height: 700px) {
+            .screen { max-width: 680px; }
+            .card { max-height: 32rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
-<body>
+<body data-game="g1">
 
-    <header>
-        <h1>🎮 Arena</h1>
-    </header>
+    <!-- ================= MENU ================= -->
+    <main class="screen" id="menu">
+        <header class="brand">
+            <h1>🎮 Arena</h1>
+            <button class="icon-btn" id="soundBtn"></button>
+        </header>
 
-    <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab(0)">🎵 1 Palavra</button>
-        <button class="tab-btn" onclick="switchTab(1)">🎭 Mímica</button>
-        <button class="tab-btn" onclick="switchTab(2)">🚫 Tabu</button>
-    </nav>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Jogos"></nav>
 
-    <!-- ================= JOGO 1: 1 PALAVRA, 1 MÚSICA ================= -->
-    <section class="game-container active" id="game-1">
-        <div class="players-setup-area">
-            <p class="section-label">⚙️️ Configurações da partida (salvas automaticamente)</p>
-            <div class="settings-grid">
-                <select id="gameCategory" class="custom-select">
-                    <option value="gospel">Categoria: Gospel</option>
-                    <option value="brasileira">Categoria: Música Brasileira</option>
-                </select>
-                <select id="maxRounds" class="custom-select">
-                    <option value="5">5 Rodadas</option>
-                    <option value="10" selected>10 Rodadas</option>
-                    <option value="15">15 Rodadas</option>
-                    <option value="20">20 Rodadas</option>
-                    <option value="999">Infinito</option>
-                </select>
+        <p class="rule" id="rule"></p>
+
+        <section class="paper teams" aria-label="Equipes e placar">
+            <div class="teams-head"><span>Equipes</span><span id="scoreHead"></span></div>
+            <div id="teamList"></div>
+            <form class="add" id="addForm">
+                <input id="teamInput" aria-label="Nome da equipe ou jogador" placeholder="Equipe ou jogador" maxlength="30" autocomplete="off" enterkeyhint="done">
+                <button>Adicionar</button>
+            </form>
+        </section>
+
+        <section class="settings" id="settings" aria-label="Configurações"></section>
+        <p class="deck-info" id="deckInfo"></p>
+
+        <div class="menu-links" id="menuLinks"></div>
+
+        <div class="stick"><button class="btn go big" id="startBtn"></button></div>
+    </main>
+
+    <!-- ================= PARTIDA ================= -->
+    <main class="screen" id="play" hidden>
+        <div class="top">
+            <div class="top-info">
+                <div class="top-team" id="topTeam"></div>
+                <div class="top-round" id="topRound"></div>
             </div>
-            <div class="input-group">
-                <input type="text" id="playerName" placeholder="Nome do jogador/equipe" maxlength="30">
-                <button class="btn btn-primary" id="addPlayerBtn">Add</button>
-            </div>
-            <div class="players-list" id="playersList"></div>
-            <div class="btn-row">
-                <button class="btn btn-ghost btn-sm" onclick="g1.newMatch(true)">Nova partida 🔁</button>
-                <button class="btn btn-outline btn-sm" onclick="g1.resetAll()">Zerar tudo 🗑️</button>
-            </div>
+            <div class="top-points" id="topPoints"><b id="points">0</b><span id="pointsLabel">pontos</span></div>
+            <button class="icon-btn" id="pauseBtn" aria-label="Pausar">
+                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+            </button>
         </div>
-
-        <div class="round-info" id="roundDisplay"></div>
-
-        <div class="roulette-wrapper" id="rouletteArea">
-            <div class="roulette-pointer"></div>
-            <div class="roulette-wheel" id="wheel"></div>
-            <div class="roulette-center">
-                <div class="word-display" id="currentWord">Gire!</div>
-            </div>
+        <div class="clock" id="clock">
+            <div class="clock-num" id="clockNum" role="timer"></div>
+            <div class="clock-bar"><i id="clockBar"></i></div>
         </div>
-        <div class="deck-info" id="deckInfo1"></div>
+        <div class="stage" id="stage"></div>
+        <div class="actions" id="actions"></div>
+    </main>
 
-        <div class="timer-display" id="timerGame1" hidden>30</div>
-        <div id="winnerDisplay" class="winner-msg" hidden></div>
-
-        <button class="btn btn-primary" id="spinBtn" onclick="g1.spin()">Girar Roleta 🎯</button>
-        <button class="btn btn-success" id="newMatchBtn" onclick="g1.newMatch()" hidden>Jogar de novo 🔁</button>
-
-        <div id="roundActions" class="round-actions" hidden>
-            <p id="questionText" class="muted-msg" style="margin: 0 0 0.8rem;">Quem cantou primeiro?</p>
-            <div class="controls-grid" id="awardButtonsGrid"></div>
-            <div class="btn-row" style="margin-top: 0.5rem;">
-                <button class="btn btn-ghost" onclick="g1.swapWord()">Trocar palavra 🔄</button>
-                <button class="btn btn-danger" onclick="g1.pass()">Ninguém ❌</button>
-            </div>
+    <!-- ================= RESULTADO DA VEZ ================= -->
+    <main class="screen" id="result" hidden>
+        <h2 class="headline" id="resTitle"></h2>
+        <p class="sub" id="resSub"></p>
+        <div class="paper review" id="resList"></div>
+        <div class="stick">
+            <button class="btn go big" id="resNext"></button>
+            <button class="link" id="resMenu">Voltar ao menu</button>
         </div>
+    </main>
 
-        <div class="score-board">
-            <h4>🏆 Placar</h4>
-            <div id="leaderboardGame1"></div>
+    <!-- ================= FIM DA PARTIDA ================= -->
+    <main class="screen" id="final" hidden>
+        <h2 class="headline" id="finTitle"></h2>
+        <p class="sub" id="finSub"></p>
+        <div class="paper rank" id="finRank"></div>
+        <div class="stick">
+            <button class="btn go big" id="finAgain">Jogar de novo</button>
+            <button class="link" id="finUndo">Desfazer o último ponto</button>
+            <button class="link" id="finMenu">Voltar ao menu</button>
         </div>
-    </section>
+    </main>
 
-    <!-- ================= JOGO 2: MÍMICA ================= -->
-    <section class="game-container" id="game-2">
-        <div class="players-setup-area">
-            <p class="section-label">👥 Equipes e configurações</p>
-            <div class="settings-grid">
-                <select id="mm-theme" class="custom-select">
-                    <option value="all">Todas as categorias</option>
-                    <option value="actions">Ações do dia a dia</option>
-                    <option value="animals">Animais</option>
-                    <option value="movies">Filmes e personagens</option>
-                    <option value="professions">Profissões</option>
-                </select>
-                <select id="mm-time" class="custom-select">
-                    <option value="30">⏱️ 30 s por vez</option>
-                    <option value="60" selected>⏱️ 60 s por vez</option>
-                    <option value="90">⏱️ 90 s por vez</option>
-                    <option value="120">⏱️ 120 s por vez</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <input type="text" id="mm-name" placeholder="Nome da equipe" maxlength="30">
-                <button class="btn btn-primary" id="mm-add">Add</button>
-            </div>
-            <div class="players-list" id="mm-list"></div>
-            <div class="btn-row">
-                <button class="btn btn-ghost btn-sm" onclick="mimic.resetScores()">Zerar placar 🔁</button>
-                <button class="btn btn-outline btn-sm" onclick="mimic.clearTeams()">Apagar equipes 🗑️</button>
-            </div>
-        </div>
+    <dialog id="pauseDlg" aria-labelledby="pauseTitle">
+        <h2 id="pauseTitle">Pausado</h2>
+        <p id="pauseText"></p>
+        <div id="pauseBtns"></div>
+    </dialog>
 
-        <div class="turn-banner" id="mm-turn"></div>
-        <div class="timer-display" id="mm-timer">60</div>
-        <div class="card-area" id="mm-card"><div class="secret-word neutral">Cadastre as equipes e clique em começar</div></div>
-        <div class="deck-info" id="mm-deckinfo"></div>
+    <dialog id="askDlg" aria-labelledby="askTitle">
+        <h2 id="askTitle"></h2>
+        <p id="askText"></p>
+        <button class="btn dark" id="askYes"></button>
+        <button class="btn plain" id="askNo">Cancelar</button>
+    </dialog>
 
-        <button class="btn btn-primary" id="mm-start" onclick="mimic.start()">Começar ▶️</button>
-        <div id="mm-live" hidden>
-            <div class="controls-grid">
-                <button class="btn btn-success" onclick="mimic.act(1)">Acertou ✅</button>
-                <button class="btn btn-danger" id="mm-skip" onclick="mimic.act(0, true)">Passar ⏭️</button>
-                <button class="btn btn-warning" id="mm-pause" onclick="mimic.togglePause()">Pausar ⏸️️</button>
-                <button class="btn btn-ghost" onclick="mimic.finishTurn()">Encerrar vez ⏹️</button>
-            </div>
-        </div>
-
-        <div class="score-board row">
-            <span>Pontos desta vez:</span>
-            <strong id="mm-points">0</strong>
-        </div>
-        <div class="score-board">
-            <h4>🏆 Placar</h4>
-            <div id="mm-board"></div>
-        </div>
-    </section>
-
-    <!-- ================= JOGO 3: TABU ================= -->
-    <section class="game-container" id="game-3">
-        <div class="players-setup-area">
-            <p class="section-label">👥 Equipes e configurações</p>
-            <div class="settings-grid">
-                <select id="tb-theme" class="custom-select">
-                    <option value="all">Todas as cartas</option>
-                    <option value="geral">Geral</option>
-                </select>
-                <select id="tb-time" class="custom-select">
-                    <option value="45">⏱️ 45 s por vez</option>
-                    <option value="60" selected>⏱️ 60 s por vez</option>
-                    <option value="90">⏱️ 90 s por vez</option>
-                </select>
-                <select id="tb-skips" class="custom-select full-width">
-                    <option value="1">1 pulo por vez</option>
-                    <option value="3" selected>3 pulos por vez</option>
-                    <option value="5">5 pulos por vez</option>
-                    <option value="inf">Pulos ilimitados</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <input type="text" id="tb-name" placeholder="Nome da equipe" maxlength="30">
-                <button class="btn btn-primary" id="tb-add">Add</button>
-            </div>
-            <div class="players-list" id="tb-list"></div>
-            <div class="btn-row">
-                <button class="btn btn-ghost btn-sm" onclick="tabu.resetScores()">Zerar placar 🔁</button>
-                <button class="btn btn-outline btn-sm" onclick="tabu.clearTeams()">Apagar equipes 🗑️</button>
-            </div>
-            <p class="muted-msg">Regras: acertou +1 · falou palavra proibida (Tabu!) −1 · pular 0</p>
-        </div>
-
-        <div class="turn-banner" id="tb-turn"></div>
-        <div class="timer-display" id="tb-timer">60</div>
-        <div class="card-area" id="tb-card"><div class="secret-word neutral">Cadastre as equipes e clique em começar</div></div>
-        <div class="deck-info" id="tb-deckinfo"></div>
-
-        <button class="btn btn-primary" id="tb-start" onclick="tabu.start()">Começar ▶️</button>
-        <div id="tb-live" hidden>
-            <div class="controls-grid">
-                <button class="btn btn-success" onclick="tabu.act(1)">Acertou ✅</button>
-                <button class="btn btn-danger" onclick="tabu.act(-1)">Tabu! 🚫</button>
-                <button class="btn btn-ghost" id="tb-skip" onclick="tabu.act(0, true)">Pular ⏭️</button>
-                <button class="btn btn-warning" id="tb-pause" onclick="tabu.togglePause()">Pausar ⏸️</button>
-                <button class="btn btn-ghost full-width" onclick="tabu.finishTurn()">Encerrar vez ⏹️</button>
-            </div>
-        </div>
-
-        <div class="score-board row">
-            <span>Pontos desta vez:</span>
-            <strong id="tb-points">0</strong>
-        </div>
-        <div class="score-board">
-            <h4>🏆 Placar</h4>
-            <div id="tb-board"></div>
-        </div>
-    </section>
-
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
     // =====================================================================
-    // BANCO DE PALAVRAS
+    // BANCO DE PALAVRAS (edite à vontade)
     // =====================================================================
     const WORDS = {
         gospel: [
@@ -646,32 +439,143 @@
             "Dinheiro", "Rei", "Rainha", "Princesa", "Anjo", "Deus", "Fé", "Luz",
             "Escuro", "Azul", "Vermelho", "Branco", "Preto", "Amarelo", "Verde",
             "Ouro", "Diamante", "Relógio", "Hora", "Sempre", "Nunca", "Hoje",
-            "Amanhã", "Ontem", "Liberdade", "Saudades", "Coqueiral", "Lágrimas"
+            "Amanhã", "Ontem", "Liberdade"
         ]
     };
 
     const MIMICS = {
-        actions: ["Escovar os dentes", "Tomar banho", "Cozinhar", "Dirigir", "Dormir", "Chorar", "Rir", "Ler um livro", "Escrever", "Tocar bateria", "Cantar", "Andar de bicicleta", "Fazer compras", "Varrer a casa", "Lavar louça", "Trocar pneu", "Pentear o cabelo", "Tirar selfie", "Pular corda", "Nadar", "Pescar", "Passar roupa", "Fazer bolo", "Tocar violão", "Jogar videogame", "Regar plantas", "Costurar", "Espirrar", "Fazer academia", "Pintar as unhas"],
-        animals: ["Leão", "Gato", "Cachorro", "Macaco", "Elefante", "Cobra", "Pinguim", "Sapo", "Cavalo", "Pássaro", "Jacaré", "Tubarão", "Baleia", "Galinha", "Porco", "Canguru", "Girafa", "Coruja", "Polvo", "Tartaruga", "Borboleta", "Urso", "Gorila", "Flamingo", "Caranguejo", "Formiga", "Vaca", "Pato", "Morcego", "Camelo"],
-        movies: ["Homem-Aranha", "Harry Potter", "Titanic", "Matrix", "Star Wars", "O Rei Leão", "Jurassic Park", "Batman", "Vingadores", "Shrek", "Minions", "E.T.", "Senhor dos Anéis", "Frozen", "Toy Story", "Procurando Nemo", "Piratas do Caribe", "Super-Homem", "Mulher-Maravilha", "Pinóquio", "Cinderela", "Tarzan", "Chaves", "Rocky", "Karatê Kid", "Os Incríveis", "Aladdin", "Avatar", "De Volta para o Futuro", "Gladiador", "O Exterminador do Futuro", "Pantera Negra", "Coringa", "A Era do Gelo", "Forrest Gump", "O Iluminado", "Clube da Luta", "Indiana Jones", "Pulp Fiction", "O Poderoso Chefão", "Divertida Mente", "Shrek 2", "Meu Malvado Favorito", "A Bela e a Fera", "Mulan"],
-        professions: ["Médico", "Professor", "Policial", "Bombeiro", "Cantor", "Astronauta", "Pintor", "Cozinheiro", "Pescador", "Fotógrafo", "Motorista", "Dançarino", "Jogador de Futebol", "Juiz", "Dentista", "Mecânico", "Garçom", "Palhaço", "Mágico", "Pedreiro", "Cabeleireiro", "Jardineiro", "Carteiro", "Piloto de avião", "Veterinário", "Salva-vidas", "Maestro", "Padeiro"]
+        actions: [
+            "Escovar os dentes", "Tomar banho", "Cozinhar", "Dirigir", "Dormir", "Chorar", "Rir",
+            "Ler um livro", "Escrever", "Tocar bateria", "Cantar", "Andar de bicicleta",
+            "Fazer compras", "Varrer a casa", "Lavar louça", "Trocar pneu", "Pentear o cabelo",
+            "Tirar selfie", "Pular corda", "Nadar", "Pescar", "Passar roupa", "Fazer bolo",
+            "Tocar violão", "Jogar videogame", "Regar plantas", "Costurar", "Espirrar",
+            "Fazer academia", "Pintar as unhas", "Abrir uma garrafa", "Acordar atrasado",
+            "Amarrar o cadarço", "Andar de ônibus lotado", "Assoprar velinhas",
+            "Atender o telefone", "Bater palmas", "Beber água de coco", "Calçar uma bota apertada",
+            "Carregar sacolas pesadas", "Chupar limão", "Colocar lente de contato",
+            "Comer macarrão", "Descascar banana", "Descascar cebola", "Dar banho no cachorro",
+            "Embrulhar presente", "Empurrar um carro", "Encher um balão", "Enfiar linha na agulha",
+            "Escorregar no chão molhado", "Esperar na fila", "Estender roupa no varal",
+            "Fazer a barba", "Fazer churrasco", "Fazer pipoca", "Fritar ovo", "Limpar a janela",
+            "Matar um pernilongo", "Montar uma barraca", "Passar batom", "Passar protetor solar",
+            "Pedir carona", "Pegar o elevador", "Pisar no chiclete", "Procurar a chave",
+            "Roer as unhas", "Sacar dinheiro", "Subir escada", "Tirar foto três por quatro",
+            "Tomar injeção", "Tomar sopa quente", "Trocar fralda", "Trocar lâmpada",
+            "Usar fio dental", "Passar pelo detector de metais", "Digitar no celular",
+            "Soltar pipa", "Balançar na rede", "Matar barata"
+        ],
+        animals: [
+            "Leão", "Gato", "Cachorro", "Macaco", "Elefante", "Cobra", "Pinguim", "Sapo", "Cavalo",
+            "Pássaro", "Jacaré", "Tubarão", "Baleia", "Galinha", "Porco", "Canguru", "Girafa",
+            "Coruja", "Polvo", "Tartaruga", "Borboleta", "Urso", "Gorila", "Flamingo",
+            "Caranguejo", "Formiga", "Vaca", "Pato", "Morcego", "Camelo", "Aranha", "Abelha",
+            "Bicho-preguiça", "Burro", "Cabra", "Camarão", "Caracol", "Cisne", "Coelho",
+            "Escorpião", "Esquilo", "Foca", "Galo", "Golfinho", "Hipopótamo", "Lagartixa", "Lobo",
+            "Minhoca", "Mosca", "Onça", "Ovelha", "Papagaio", "Pavão", "Peru", "Pica-pau", "Rato",
+            "Rinoceronte", "Tamanduá", "Tatu", "Touro", "Urubu", "Zebra", "Pernilongo", "Avestruz",
+            "Peixe", "Barata", "Dinossauro", "Gavião", "Lagosta", "Hamster"
+        ],
+        movies: [
+            "Homem-Aranha", "Harry Potter", "Titanic", "Matrix", "Star Wars", "O Rei Leão",
+            "Jurassic Park", "Batman", "Vingadores", "Shrek", "Minions", "E.T.",
+            "Senhor dos Anéis", "Frozen", "Toy Story", "Procurando Nemo", "Piratas do Caribe",
+            "Super-Homem", "Mulher-Maravilha", "Pinóquio", "Cinderela", "Tarzan", "Chaves",
+            "Rocky", "Karatê Kid", "Os Incríveis", "Aladdin", "Avatar", "De Volta para o Futuro",
+            "Gladiador", "O Exterminador do Futuro", "Pantera Negra", "Coringa", "A Era do Gelo",
+            "Forrest Gump", "O Iluminado", "Clube da Luta", "Indiana Jones", "Pulp Fiction",
+            "O Poderoso Chefão", "Divertida Mente", "Meu Malvado Favorito", "A Bela e a Fera",
+            "Mulan", "Branca de Neve", "Chapeuzinho Vermelho", "Peter Pan", "A Pequena Sereia",
+            "Moana", "Rapunzel", "Bela Adormecida", "Hulk", "Thor", "Homem de Ferro",
+            "Capitão América", "Wolverine", "Flash", "Zorro", "King Kong", "Godzilla", "Drácula",
+            "Frankenstein", "Múmia", "Velozes e Furiosos", "Missão Impossível",
+            "Esqueceram de Mim", "Os Caça-Fantasmas", "Uma Noite no Museu", "Kung Fu Panda",
+            "Madagascar", "Ratatouille", "Carros", "Monstros S.A.", "Up: Altas Aventuras",
+            "Gato de Botas", "Scooby-Doo", "Tom e Jerry", "Popeye", "Bob Esponja", "Chapolin",
+            "Chiquinha", "Seu Madruga", "Mônica", "Cebolinha", "Cascão", "Magali",
+            "O Auto da Compadecida", "Tropa de Elite", "Os Smurfs", "O Máskara", "Wandinha",
+            "Barbie", "Sonic", "Super Mario", "Pokémon", "Transformers", "Mary Poppins"
+        ],
+        professions: [
+            "Médico", "Professor", "Policial", "Bombeiro", "Cantor", "Astronauta", "Pintor",
+            "Cozinheiro", "Pescador", "Fotógrafo", "Motorista", "Dançarino", "Jogador de Futebol",
+            "Juiz", "Dentista", "Mecânico", "Garçom", "Palhaço", "Mágico", "Pedreiro",
+            "Cabeleireiro", "Jardineiro", "Carteiro", "Piloto de avião", "Veterinário",
+            "Salva-vidas", "Maestro", "Padeiro", "Açougueiro", "Agricultor", "Alfaiate", "Árbitro",
+            "Arqueiro", "Barbeiro", "Boxeador", "Caixa de supermercado", "Carpinteiro",
+            "Cientista", "Cirurgião", "Costureira", "DJ", "Detetive", "Eletricista", "Encanador",
+            "Enfermeira", "Entregador", "Escultor", "Faxineiro", "Florista", "Frentista", "Gari",
+            "Guarda de trânsito", "Influenciador digital", "Jornalista", "Locutor de futebol",
+            "Manicure", "Maquiador", "Massagista", "Mergulhador", "Modelo", "Oftalmologista",
+            "Pastor", "Personal trainer", "Pizzaiolo", "Porteiro", "Secretária", "Segurança",
+            "Soldado", "Tatuador", "Vaqueiro", "Vendedor ambulante", "Vigia", "Chaveiro",
+            "Borracheiro", "Feirante"
+        ],
+        sports: [
+            "Futebol", "Vôlei", "Basquete", "Tênis", "Pingue-pongue", "Natação", "Judô", "Boxe",
+            "Capoeira", "Surfe", "Skate", "Patinação no gelo", "Ginástica artística",
+            "Levantamento de peso", "Corrida com obstáculos", "Salto em altura", "Salto com vara",
+            "Arco e flecha", "Esgrima", "Golfe", "Boliche", "Beisebol", "Remo", "Hipismo",
+            "Fórmula 1", "Ciclismo", "Escalada", "Paraquedismo", "Asa-delta", "Rapel", "Sumô",
+            "Arremesso de peso", "Handebol", "Frescobol", "Sinuca", "Xadrez", "Dominó",
+            "Dança das cadeiras", "Amarelinha", "Cabo de guerra", "Esconde-esconde", "Pega-pega",
+            "Cabra-cega", "Corrida de saco", "Bambolê", "Pião", "Bolinha de gude", "Queimada",
+            "Totó", "Ioga", "Zumba", "Ovo na colher", "Pula-pula", "Morto-vivo", "Peteca"
+        ],
+        objects: [
+            "Guarda-chuva", "Ventilador", "Tesoura", "Martelo", "Furadeira", "Serrote", "Escada",
+            "Vassoura", "Aspirador de pó", "Liquidificador", "Máquina de lavar", "Ferro de passar",
+            "Micro-ondas", "Geladeira", "Abridor de latas", "Saca-rolhas", "Batedeira",
+            "Panela de pressão", "Secador de cabelo", "Escova de dentes", "Espelho", "Óculos",
+            "Perfume", "Gravata", "Salto alto", "Mochila", "Mala de rodinhas", "Binóculo",
+            "Lanterna", "Câmera fotográfica", "Controle remoto", "Despertador", "Relógio de pulso",
+            "Fone de ouvido", "Microfone", "Piano", "Flauta", "Sanfona", "Pandeiro", "Triângulo",
+            "Violino", "Corneta", "Extintor de incêndio", "Termômetro", "Seringa", "Muleta",
+            "Cadeira de balanço", "Carrinho de bebê", "Mamadeira", "Chupeta", "Ioiô",
+            "Bola de cristal", "Varinha mágica", "Espada", "Algemas", "Âncora", "Carimbo",
+            "Grampeador", "Catraca", "Mata-moscas"
+        ],
+        situations: [
+            "Medo de altura", "Dor de dente", "Dor nas costas", "Dor de barriga", "Soluço",
+            "Vergonha", "Ciúme", "Raiva", "Saudade", "Susto", "Preguiça", "Frio", "Calor", "Fome",
+            "Alergia", "Insônia", "Paixão", "Orgulho", "Surpresa", "Nojo", "Ansiedade",
+            "Primeiro beijo", "Pedido de casamento", "Casamento", "Noiva jogando o buquê",
+            "Festa surpresa", "Chá de bebê", "Formatura", "Quadrilha de São João", "Carnaval",
+            "Natal", "Amigo secreto", "Réveillon", "Prova difícil", "Entrevista de emprego",
+            "Reunião on-line", "Engarrafamento", "Pneu furado", "Chuva na praia",
+            "Celular sem bateria", "Banheiro ocupado", "Turbulência no avião", "Montanha-russa",
+            "Casa mal-assombrada", "Gol da vitória", "Pênalti perdido", "Karaokê", "Cinema 3D",
+            "Bebê chorando no avião", "Elevador quebrado", "Briga de trânsito", "Fila do banco",
+            "Faxina de sábado", "Mudança de casa", "Perder o ônibus", "Ganhar na loteria",
+            "Comida apimentada", "Sapato apertado", "Zíper emperrado"
+        ],
+        bible: [
+            "Davi e Golias", "A arca de Noé", "Moisés abrindo o mar",
+            "Sansão derrubando as colunas", "Dalila cortando o cabelo", "Jonas no grande peixe",
+            "Daniel na cova dos leões", "Adão e Eva", "A serpente no Éden",
+            "Jesus andando sobre as águas", "Pedro negando Jesus", "A Santa Ceia",
+            "O nascimento de Jesus", "Os reis magos", "Zaqueu na árvore", "A muralha de Jericó",
+            "A torre de Babel", "A escada de Jacó", "José e a túnica colorida", "A mulher de Ló",
+            "A multiplicação dos pães", "O bom samaritano", "O filho pródigo", "A ovelha perdida",
+            "João Batista", "A ressurreição de Lázaro", "A cura do cego", "A pesca maravilhosa",
+            "Jesus acalmando a tempestade", "Jesus lavando os pés", "A coroação de Ester",
+            "Elias e os corvos", "Elias no carro de fogo", "A sarça ardente", "Os dez mandamentos",
+            "O bezerro de ouro", "A fornalha ardente", "Davi tocando harpa",
+            "A sabedoria de Salomão", "Abraão e Isaque", "As dez virgens", "O semeador",
+            "O paralítico descendo pelo telhado", "Judas e as moedas",
+            "Paulo caindo a caminho de Damasco"
+        ]
     };
 
-    // Formato: "Palavra: proibida1, proibida2, ..."
+    // Para incluir cartas: "Palavra: proibida1, proibida2, proibida3, proibida4, proibida5"
     const TABU_RAW = {
         geral: [
-            "Praia: areia, mar, sol, verão, onda",
             "Futebol: bola, gol, time, jogador, campo",
-            "Chocolate: doce, cacau, Páscoa, barra, marrom",
             "Celular: telefone, ligar, tela, aplicativo, bateria",
             "Aniversário: bolo, festa, parabéns, idade, vela",
-            "Escola: professor, aluno, aula, sala, estudar",
             "Chuva: água, nuvem, guarda-chuva, molhado, tempo",
-            "Café: xícara, manhã, preto, açúcar, beber",
             "Cachorro: latir, animal, osso, bicho de estimação, au au",
             "Avião: voar, aeroporto, piloto, viagem, asa",
-            "Pizza: queijo, massa, forno, fatia, italiana",
-            "Hospital: médico, doente, enfermeira, remédio, cirurgia",
             "Carnaval: festa, fantasia, samba, fevereiro, bloco",
             "Geladeira: frio, cozinha, gelo, comida, eletrodoméstico",
             "Dentista: dente, boca, consultório, cárie, escova",
@@ -680,38 +584,293 @@
             "Livro: ler, páginas, autor, biblioteca, história",
             "Espelho: reflexo, vidro, imagem, olhar, banheiro",
             "Bicicleta: pedalar, roda, andar, guidão, capacete",
-            "Supermercado: compras, carrinho, caixa, produtos, fila",
             "Televisão: assistir, canal, novela, controle, tela",
-            "Pipoca: milho, cinema, estourar, panela, sal",
             "Relógio: horas, tempo, pulso, ponteiro, minutos",
-            "Sorvete: gelado, casquinha, sabor, derreter, verão",
             "Guarda-chuva: chuva, molhar, abrir, proteger, cabo",
-            "Churrasco: carne, carvão, domingo, espeto, grelha",
             "Travesseiro: dormir, cama, cabeça, fronha, macio",
             "Bombeiro: fogo, incêndio, caminhão, mangueira, salvar",
             "Violão: cordas, tocar, instrumento, música, acorde",
             "Montanha-russa: parque, descer, velocidade, brinquedo, medo",
-            "Feijoada: feijão, preto, sábado, comida, carne",
             "Wi-Fi: internet, senha, rede, sinal, conectar",
             "Selfie: foto, celular, câmera, rosto, postar",
             "Mala: viagem, roupa, levar, rodinha, aeroporto",
-            "Farmácia: remédio, comprar, receita, balcão, saúde",
             "Semáforo: vermelho, verde, amarelo, trânsito, parar",
-            "Ovo: galinha, gema, clara, frito, casca",
             "Banho: chuveiro, sabonete, água, toalha, limpar",
-            "Cinema: filme, pipoca, tela, ingresso, sala"
+            "Óculos: olhos, enxergar, lente, grau, rosto",
+            "Sapato: pé, calçar, tênis, cadarço, andar",
+            "Chave: porta, abrir, fechadura, trancar, casa",
+            "Elevador: subir, descer, andar, prédio, escada",
+            "Gato: miar, animal, bigode, rato, felino",
+            "Dinheiro: pagar, comprar, nota, moeda, banco",
+            "Novela: televisão, capítulo, ator, assistir, Globo",
+            "Ventilador: vento, calor, girar, hélice, ar",
+            "Computador: teclado, mouse, tela, internet, digitar",
+            "Tatuagem: pele, desenho, agulha, tinta, corpo",
+            "Cabelo: cabeça, cortar, pentear, shampoo, liso",
+            "Bebê: criança, nascer, fralda, chorar, mamadeira",
+            "Professor: escola, ensinar, aluno, aula, quadro",
+            "Lua: céu, noite, cheia, estrela, astronauta",
+            "Vassoura: varrer, chão, limpar, bruxa, sujeira",
+            "Carro: dirigir, roda, motor, volante, trânsito",
+            "Ônibus: passageiro, motorista, parada, passagem, transporte",
+            "Fogos de artifício: ano-novo, céu, barulho, estourar, colorido",
+            "Piada: rir, engraçado, contar, graça, humorista",
+            "Férias: viajar, descanso, trabalho, julho, praia",
+            "Despertador: acordar, manhã, alarme, tocar, hora",
+            "Controle remoto: televisão, canal, botão, pilha, mudar",
+            "Tesoura: cortar, papel, lâmina, ponta, cabelo",
+            "Cama: dormir, quarto, colchão, lençol, deitar",
+            "Vizinho: morar, casa, lado, rua, prédio",
+            "Formatura: faculdade, diploma, beca, festa, curso"
+        ],
+        biblico: [
+            "Arca de Noé: animais, dilúvio, barco, chuva, casal",
+            "Davi: Golias, rei, funda, pedra, harpa",
+            "Golias: gigante, Davi, pedra, filisteu, testa",
+            "Moisés: mar, mandamentos, Egito, cajado, faraó",
+            "Adão: Eva, primeiro, homem, jardim, costela",
+            "Eva: Adão, maçã, serpente, mulher, fruto",
+            "Sansão: força, cabelo, Dalila, colunas, forte",
+            "Dalila: Sansão, cabelo, cortar, trair, força",
+            "Jonas: peixe, baleia, Nínive, engolir, barco",
+            "Daniel: leões, cova, orar, Babilônia, sonho",
+            "José do Egito: irmãos, túnica, sonhos, faraó, vendido",
+            "Maria: mãe, Jesus, José, virgem, anjo",
+            "Pedro: galo, negar, pescador, chaves, discípulo",
+            "Paulo: Saulo, cartas, Damasco, apóstolo, prisão",
+            "Judas: trair, beijo, moedas, trinta, discípulo",
+            "Abraão: Isaque, pai, Sara, fé, sacrifício",
+            "Jacó: Esaú, escada, irmão, gêmeo, Israel",
+            "Salomão: sabedoria, rei, templo, Davi, sábio",
+            "Ester: rainha, rei, judeus, Mardoqueu, beleza",
+            "Rute: Noemi, sogra, Boaz, nora, espigas",
+            "Jó: paciência, sofrer, perder, feridas, provação",
+            "Elias: profeta, fogo, carruagem, corvos, Eliseu",
+            "João Batista: batizar, rio, Jordão, gafanhoto, deserto",
+            "Lázaro: morto, ressuscitar, Marta, túmulo, irmão",
+            "Zaqueu: árvore, baixo, subir, cobrador, impostos",
+            "Mar Vermelho: Moisés, abrir, atravessar, água, faraó",
+            "Dez Mandamentos: Moisés, tábuas, pedra, lei, Sinai",
+            "Torre de Babel: línguas, construir, céu, alta, idiomas",
+            "Jardim do Éden: Adão, Eva, paraíso, serpente, árvore",
+            "Belém: Jesus, nascer, cidade, estrela, manjedoura",
+            "Santa Ceia: pão, vinho, discípulos, mesa, última",
+            "Páscoa: ressurreição, ovo, chocolate, coelho, cordeiro",
+            "Batismo: água, mergulhar, igreja, rio, João",
+            "Ressurreição: terceiro dia, túmulo, morte, Jesus, viver",
+            "Maná: pão, céu, deserto, comida, cair",
+            "Muralhas de Jericó: cair, Josué, trombetas, voltas, sete",
+            "Reis Magos: três, ouro, incenso, mirra, estrela",
+            "Bom Samaritano: ajudar, ferido, estrada, próximo, parábola",
+            "Filho pródigo: pai, herança, voltar, porcos, parábola",
+            "Multiplicação dos pães: peixes, cinco, dois, multidão, cestos",
+            "Apocalipse: fim, último, João, besta, revelação",
+            "Salmos: Davi, cantar, 23, pastor, livro",
+            "Gideão: trezentos, exército, lã, homens, juiz",
+            "Dízimo: dez, igreja, oferta, dinheiro, porcento",
+            "Pentecostes: Espírito, línguas, fogo, cinquenta, vento",
+            "Tomé: dúvida, ver, crer, discípulo, feridas",
+            "Pastor: igreja, ovelhas, pregar, culto, rebanho"
+        ],
+        comida: [
+            "Chocolate: doce, cacau, Páscoa, barra, marrom",
+            "Café: xícara, manhã, preto, açúcar, beber",
+            "Pizza: queijo, massa, forno, fatia, italiana",
+            "Pipoca: milho, cinema, estourar, panela, sal",
+            "Sorvete: gelado, casquinha, sabor, derreter, verão",
+            "Churrasco: carne, carvão, domingo, espeto, grelha",
+            "Feijoada: feijão, preto, sábado, comida, carne",
+            "Ovo: galinha, gema, clara, frito, casca",
+            "Brigadeiro: chocolate, festa, granulado, leite condensado, doce",
+            "Coxinha: frango, frita, salgado, massa, festa",
+            "Pão de queijo: Minas, polvilho, forno, bolinha, mineiro",
+            "Açaí: roxo, granola, tigela, Pará, fruta",
+            "Tapioca: goma, frigideira, recheio, mandioca, nordeste",
+            "Cuscuz: milho, nordeste, vapor, amarelo, manteiga",
+            "Hambúrguer: pão, carne, lanche, queijo, batata",
+            "Macarrão: massa, molho, espaguete, Itália, garfo",
+            "Arroz: feijão, branco, grão, panela, almoço",
+            "Banana: macaco, amarela, fruta, casca, cacho",
+            "Abacaxi: coroa, fruta, espinho, azedo, casca",
+            "Melancia: verde, vermelha, fruta, sementes, grande",
+            "Coco: água, praia, coqueiro, canudo, branco",
+            "Queijo: rato, leite, amarelo, pizza, mussarela",
+            "Leite: vaca, branco, beber, copo, mamadeira",
+            "Pão: padaria, manteiga, trigo, francês, forno",
+            "Bolo: aniversário, fatia, vela, cobertura, forno",
+            "Salada: alface, tomate, verde, folha, dieta",
+            "Sopa: colher, quente, caldo, prato, legumes",
+            "Sushi: japonês, peixe, arroz, cru, hashi",
+            "Lasanha: massa, camadas, queijo, forno, molho",
+            "Cachorro-quente: salsicha, pão, molho, lanche, mostarda",
+            "Pastel: feira, frito, recheio, caldo de cana, massa",
+            "Rapadura: cana, doce, dura, nordeste, açúcar",
+            "Paçoca: amendoim, doce, junina, esfarelar, rolha",
+            "Refrigerante: gás, lata, Coca, beber, guaraná",
+            "Mel: abelha, doce, colmeia, dourado, flor",
+            "Cebola: chorar, cortar, tempero, camadas, roxa",
+            "Alho: vampiro, dente, tempero, cheiro, cabeça",
+            "Batata frita: óleo, palito, sal, hambúrguer, crocante",
+            "Pudim: leite condensado, calda, sobremesa, furo, forma",
+            "Panetone: Natal, frutas, dezembro, Itália, caixa",
+            "Camarão: mar, casca, rosa, frutos do mar, praia",
+            "Milho: espiga, pipoca, amarelo, junina, pamonha",
+            "Limão: azedo, verde, suco, espremer, fruta"
+        ],
+        lugares: [
+            "Praia: areia, mar, sol, verão, onda",
+            "Escola: professor, aluno, aula, sala, estudar",
+            "Hospital: médico, doente, enfermeira, remédio, cirurgia",
+            "Supermercado: compras, carrinho, caixa, produtos, fila",
+            "Farmácia: remédio, comprar, receita, balcão, saúde",
+            "Cinema: filme, pipoca, tela, ingresso, sala",
+            "Aeroporto: avião, voar, mala, embarque, viagem",
+            "Igreja: Deus, culto, orar, pastor, missa",
+            "Banco: dinheiro, conta, caixa, sentar, praça",
+            "Biblioteca: livros, silêncio, ler, estante, emprestar",
+            "Shopping: lojas, compras, vitrine, passear, praça de alimentação",
+            "Academia: malhar, peso, músculo, esteira, treino",
+            "Restaurante: comer, garçom, cardápio, mesa, prato",
+            "Padaria: pão, café, manhã, francês, forno",
+            "Zoológico: animais, jaula, leão, visitar, bichos",
+            "Parque de diversões: brinquedo, roda-gigante, montanha-russa, criança, ingresso",
+            "Estádio: futebol, torcida, jogo, campo, arquibancada",
+            "Museu: arte, quadro, antigo, exposição, visitar",
+            "Circo: palhaço, lona, mágico, trapézio, picadeiro",
+            "Hotel: hospedar, quarto, viagem, recepção, diária",
+            "Posto de gasolina: carro, combustível, abastecer, bomba, frentista",
+            "Salão de beleza: cabelo, unha, cortar, escova, manicure",
+            "Rodoviária: ônibus, viagem, passagem, mala, embarque",
+            "Cozinha: fogão, comida, casa, panela, geladeira",
+            "Fazenda: vaca, campo, animais, boi, roça",
+            "Piscina: água, nadar, mergulhar, cloro, verão",
+            "Teatro: peça, palco, ator, cortina, plateia",
+            "Fortaleza: Ceará, praia, cidade, capital, Iracema",
+            "Rio de Janeiro: Cristo, Copacabana, carioca, Pão de Açúcar, praia",
+            "São Paulo: cidade, garoa, Paulista, trânsito, metrô",
+            "Bahia: Salvador, acarajé, axé, baiano, Pelourinho",
+            "Paris: França, Torre Eiffel, amor, cidade, francês",
+            "Amazônia: floresta, rio, árvores, indígenas, norte",
+            "Deserto: areia, calor, camelo, seco, água",
+            "Ilha: água, mar, cercada, náufrago, coqueiro",
+            "Floresta: árvores, mato, animais, verde, selva",
+            "Lotérica: apostar, Mega-Sena, número, ganhar, conta",
+            "Feira: frutas, barraca, verdura, rua, pastel",
+            "Banheiro: vaso, banho, chuveiro, pia, papel",
+            "Castelo: rei, rainha, princesa, torre, medieval"
         ]
     };
 
-    const parseCards = list => list.map(s => {
-        const i = s.indexOf(':');
-        return { w: s.slice(0, i).trim(), f: s.slice(i + 1).split(',').map(x => x.trim()) };
-    });
-    const TABU = { geral: parseCards(TABU_RAW.geral) };
+    // Bomba Relógio: sílabas ("Palavras com TRA") e categorias
+    const BOMB = {
+        silabas: [
+            "TRA", "PRA", "BRA", "CRA", "GRA", "FRA", "DRA", "TRE", "PRE", "BRE", "CRE", "GRE",
+            "TRI", "PRI", "BRI", "CRI", "GRI", "TRO", "PRO", "BRO", "CRO", "GRO", "FRO", "BRU",
+            "PLA", "CLA", "FLA", "FLO", "CLI", "PLE", "CHA", "CHE", "CHI", "CHO", "CHU", "LHA",
+            "LHO", "NHA", "NHO", "QUE", "QUI", "QUA", "GUE", "GUI", "GUA", "MEN", "TAN", "CAN",
+            "CON", "PAN", "SAL", "MAR", "CAR", "PAR", "POR", "PER", "COR", "FER", "TER", "BAR",
+            "CAL", "MAL", "SOL", "VEN", "RAN", "LAN", "PAS", "MAS", "GAR", "ÇÃO", "RRA", "RRO",
+            "SSA", "SSO", "LAR", "TOR", "VER", "BOL", "CAS", "PES"
+        ],
+        categorias: [
+            "Coisas que cabem numa mochila", "Coisas que tem na geladeira", "Coisas que tem na cozinha",
+            "Coisas que tem no banheiro", "Coisas que tem na sala de aula", "Coisas que tem na praia",
+            "Coisas que tem numa festa infantil", "Coisas que tem num hospital", "Coisas que tem numa farmácia",
+            "Coisas que tem numa igreja", "Coisas que tem numa fazenda", "Coisas que tem num carro",
+            "Coisas que tem na bolsa de uma mulher", "Coisas que tem num escritório", "Coisas que tem no céu",
+            "Coisas que tem no fundo do mar", "Coisas que tem no salão de beleza", "Coisas que tem num casamento",
+            "Coisas que voam", "Coisas que quebram", "Coisas que furam", "Coisas que molham", "Coisas que derretem",
+            "Coisas que fazem barulho", "Coisas que têm rodas", "Coisas que têm botão", "Coisas que têm tampa",
+            "Coisas que usam bateria ou pilha", "Coisas que esquentam", "Coisas geladas", "Coisas redondas",
+            "Coisas quadradas ou retangulares", "Coisas vermelhas", "Coisas amarelas", "Coisas verdes",
+            "Coisas azuis", "Coisas brancas", "Coisas pretas", "Coisas macias", "Coisas pequenas",
+            "Coisas que cheiram bem", "Coisas que cheiram mal", "Coisas que se guarda na gaveta",
+            "Coisas que se leva para viajar", "Coisas que se leva para um acampamento", "Coisas que se perde em casa",
+            "Coisas que se faz antes de dormir", "Coisas que se faz ao acordar", "Coisas que se faz nas férias",
+            "Coisas que se faz no celular", "Coisas que se faz num domingo", "Coisas de bebê", "Coisas de vó",
+            "Coisas que mãe sempre fala", "Coisas que dão medo", "Coisas que dão sono", "Coisas que irritam",
+            "Coisas que se compra na padaria", "Coisas de São João", "Coisas de Natal", "Coisas do Nordeste",
+            "Coisas de metal", "Coisas de madeira", "Coisas de plástico", "Coisas de vidro", "Coisas de papel",
+            "Desculpas para chegar atrasado", "Motivos para chorar", "Presentes de aniversário",
+            "Frutas", "Verduras e legumes", "Sobremesas", "Sabores de sorvete", "Sabores de pizza", "Bebidas",
+            "Comidas de festa", "Comidas de café da manhã", "Comidas que se come com a mão", "Recheios de sanduíche",
+            "Temperos", "Doces e guloseimas", "Animais de quatro patas", "Animais que vivem na água", "Aves",
+            "Insetos e outros bichinhos", "Animais da floresta", "Raças de cachorro", "Flores e plantas",
+            "Partes do corpo", "Roupas e acessórios", "Calçados e coisas de pé", "Móveis e eletrodomésticos",
+            "Ferramentas", "Brinquedos", "Brincadeiras de criança", "Instrumentos musicais", "Materiais escolares",
+            "Matérias e assuntos da escola", "Profissões", "Esportes", "Times de futebol", "Jogadores de futebol",
+            "Países", "Estados do Brasil", "Capitais e cidades do Brasil", "Praias e pontos turísticos",
+            "Meios de transporte", "Marcas de carro", "Marcas famosas", "Lojas e supermercados", "Aplicativos",
+            "Filmes", "Desenhos animados", "Novelas", "Super-heróis e vilões", "Cantores e cantoras",
+            "Estilos de música", "Atores e atrizes", "Nomes de mulher", "Nomes de homem", "Nomes de cachorro",
+            "Apelidos carinhosos", "Cores", "Sentimentos", "Qualidades de uma pessoa", "Defeitos de uma pessoa",
+            "Personagens da Bíblia", "Livros da Bíblia", "Músicas ou cantores gospel", "Milagres e histórias da Bíblia",
+            "Palavras que rimam com pão", "Palavras que rimam com amor", "Palavras que rimam com dia",
+            "Palavras que rimam com chapéu", "Palavras que rimam com panela", "Palavras em inglês"
+        ]
+    };
+
+    // =====================================================================
+    // OS JOGOS: textos, opções e baralho de cada um
+    // A primeira opção marcada em "def" é a padrão.
+    // =====================================================================
+    const FREE = '999'; // sem número fixo de rodadas
+    const secs = list => list.map(n => [String(n), `${n} segundos`]);
+
+    const GAMES = {
+        g1: {
+            tab: '🎵 1 Palavra', color: '#5a23b8',
+            rule: 'Saiu a palavra? Ganha quem cantar primeiro uma música com ela.',
+            unit: 'palavras',
+            settings: [
+                { key: 'cat', label: 'Músicas', def: 'gospel', options: [['gospel', 'Gospel'], ['brasileira', 'Brasileiras'], ['all', 'Todas']] },
+                { key: 'time', label: 'Tempo para cantar', def: '30', options: secs([15, 30, 45, 60]) },
+                { key: 'max', label: 'Rodadas', def: '10', options: [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], [FREE, 'Sem limite']] }
+            ],
+            catKey: 'cat', roundKey: 'max'
+        },
+        mm: {
+            tab: '🎭 Mímica', color: '#07609a',
+            rule: 'Faça sua equipe adivinhar só com gestos, sem falar nada.',
+            unit: 'cartas',
+            settings: [
+                { key: 'theme', label: 'Tema', def: 'all', options: [['all', 'Todos'], ['actions', 'Ações do dia a dia'], ['animals', 'Animais'], ['movies', 'Filmes e personagens'], ['professions', 'Profissões'], ['sports', 'Esportes e jogos'], ['objects', 'Objetos'], ['situations', 'Emoções e situações'], ['bible', 'Histórias bíblicas']] },
+                { key: 'time', label: 'Tempo por vez', def: '60', options: secs([30, 60, 90, 120]) },
+                { key: 'rounds', label: 'Vezes de cada equipe', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem limite']] }
+            ],
+            catKey: 'theme', roundKey: 'rounds', turns: true, skipLabel: 'Passar'
+        },
+        tb: {
+            tab: '🚫 Tabu', color: '#b3123f',
+            rule: 'Faça sua equipe adivinhar sem dizer as palavras proibidas.',
+            unit: 'cartas',
+            settings: [
+                { key: 'theme', label: 'Tema', def: 'all', options: [['all', 'Todos'], ['geral', 'Geral'], ['biblico', 'Bíblico'], ['comida', 'Comidas e bebidas'], ['lugares', 'Lugares']] },
+                { key: 'time', label: 'Tempo por vez', def: '60', options: secs([45, 60, 90]) },
+                { key: 'skips', label: 'Pulos por vez', def: '3', options: [['1', '1'], ['3', '3'], ['5', '5'], ['inf', 'Sem limite']] },
+                { key: 'rounds', label: 'Vezes de cada equipe', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem limite']] }
+            ],
+            catKey: 'theme', roundKey: 'rounds', turns: true, skipLabel: 'Pular', hasTabu: true
+        },
+        bb: {
+            tab: '💣 Bomba', color: '#b5420a',
+            rule: 'Responda ao desafio e passe o celular. Quem estiver com ele na hora do BUM perde uma vida.',
+            unit: 'desafios',
+            settings: [
+                { key: 'kind', label: 'Desafios', def: 'all', options: [['all', 'Misturados'], ['silabas', 'Sílabas'], ['categorias', 'Categorias']] },
+                { key: 'fuse', label: 'Tempo até explodir', def: '20-50', options: [['10-25', 'Curto (10 a 25 s)'], ['20-50', 'Médio (20 a 50 s)'], ['40-90', 'Longo (40 a 90 s)']] },
+                { key: 'lives', label: 'Vidas', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem eliminar']] }
+            ],
+            catKey: 'kind'
+        }
+    };
+    const TURN_GAMES = ['mm', 'tb'];
 
     // =====================================================================
     // UTILITÁRIOS
     // =====================================================================
+    const $ = id => document.getElementById(id);
+
     const store = {
         get(key, fallback) {
             try {
@@ -719,24 +878,9 @@
                 return v === null ? fallback : JSON.parse(v);
             } catch { return fallback; }
         },
-        set(key, value) {
-            try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-        }
+        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+        del(key) { try { localStorage.removeItem(key); } catch {} }
     };
-
-    // Migra os dados da versão anterior (arenaPlayers / arenaRound)
-    (function migrate() {
-        try {
-            const old = localStorage.getItem('arenaPlayers');
-            if (old && !localStorage.getItem('arena:g1:players')) {
-                localStorage.setItem('arena:g1:players', old);
-                const r = localStorage.getItem('arenaRound');
-                if (r) localStorage.setItem('arena:g1:round', r);
-            }
-            localStorage.removeItem('arenaPlayers');
-            localStorage.removeItem('arenaRound');
-        } catch {}
-    })();
 
     function h(tag, cls, text) {
         const el = document.createElement(tag);
@@ -744,588 +888,1105 @@
         if (text != null) el.textContent = text;
         return el;
     }
-
-    function shuffle(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
+    function button(cls, text, onClick) {
+        const b = h('button', cls, text);
+        b.type = 'button';
+        b.addEventListener('click', onClick);
+        return b;
     }
+    const pts = n => `${n} ${Math.abs(n) === 1 ? 'ponto' : 'pontos'}`;
+    const joinNames = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a.at(-1)}`;
 
     function toast(msg) {
-        const t = document.getElementById('toast');
+        const t = $('toast');
         t.textContent = msg;
         t.classList.add('show');
         clearTimeout(toast.id);
-        toast.id = setTimeout(() => t.classList.remove('show'), 1800);
+        toast.id = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    // Som + vibração quando o tempo acaba
-    const AC = window.AudioContext || window.webkitAudioContext;
-    document.addEventListener('pointerdown', () => {
-        try { if (AC && !alarm.ctx) alarm.ctx = new AC(); alarm.ctx?.resume?.(); } catch {}
-    }, { once: true });
-
-    function alarm() {
-        try { navigator.vibrate?.([250, 100, 250]); } catch {}
-        try {
-            const ctx = alarm.ctx;
-            if (!ctx) return;
-            [0, 0.25].forEach(offset => {
-                const o = ctx.createOscillator(), g = ctx.createGain();
-                o.frequency.value = 880;
-                o.connect(g); g.connect(ctx.destination);
-                const t = ctx.currentTime + offset;
-                g.gain.setValueAtTime(0.25, t);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-                o.start(t); o.stop(t + 0.2);
-            });
-        } catch {}
+    // Janela de confirmação. Uso: if (await ask('Título', 'Texto', 'Botão')) ...
+    function ask(title, text, yes) {
+        $('askTitle').textContent = title;
+        $('askText').textContent = text;
+        $('askYes').textContent = yes;
+        const dlg = $('askDlg');
+        dlg.returnValue = '';
+        dlg.showModal();
+        return new Promise(done => dlg.addEventListener('close', () => done(dlg.returnValue === 'yes'), { once: true }));
     }
+    $('askYes').addEventListener('click', () => $('askDlg').close('yes'));
+    $('askNo').addEventListener('click', () => $('askDlg').close(''));
+
+    // Ignora toques por um instante (evita o toque atrasado e o toque duplo)
+    function lock(el, ms) {
+        el.inert = true;
+        clearTimeout(el._lock);
+        el._lock = setTimeout(() => { el.inert = false; }, ms);
+    }
+
+    // =====================================================================
+    // SOM E VIBRAÇÃO
+    // Tenta ligar o áudio a cada toque até o navegador liberar (iPhone).
+    // =====================================================================
+    const sound = {
+        on: store.get('arena:sound', true),
+        ctx: null,
+        unlock() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!sound.ctx && AC) sound.ctx = new AC();
+                if (sound.ctx && sound.ctx.state !== 'running') sound.ctx.resume();
+            } catch {}
+        },
+        beep(freq, dur = 0.12, delay = 0, vol = 0.2) {
+            if (!sound.on || !sound.ctx) return;
+            try {
+                const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
+                const t = sound.ctx.currentTime + delay;
+                o.frequency.value = freq;
+                o.connect(g); g.connect(sound.ctx.destination);
+                g.gain.setValueAtTime(vol, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                o.start(t); o.stop(t + dur);
+            } catch {}
+        },
+        tick() { sound.beep(660, 0.08); },
+        ok() { sound.beep(660, 0.1); sound.beep(990, 0.16, 0.09); },
+        bad() { sound.beep(180, 0.28); },
+        // Tique-taque: som curto e seco, alternando dois tons
+        tock(high) { sound.beep(high ? 1500 : 1050, 0.05, 0, 0.35); },
+        boom() {
+            try { navigator.vibrate?.([500, 80, 300]); } catch {}
+            if (!sound.on || !sound.ctx) return;
+            try {
+                const c = sound.ctx, t = c.currentTime, len = 1.4;
+                const buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+                const noise = c.createBufferSource(), low = c.createBiquadFilter(), g = c.createGain();
+                noise.buffer = buf;
+                low.type = 'lowpass';
+                low.frequency.setValueAtTime(2600, t);
+                low.frequency.exponentialRampToValueAtTime(90, t + len);
+                g.gain.setValueAtTime(0.9, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + len);
+                noise.connect(low); low.connect(g); g.connect(c.destination);
+                noise.start(t);
+                sound.beep(65, 0.7, 0, 0.7);
+            } catch {}
+        },
+        alarm() {
+            [0, 0.22, 0.44].forEach(d => sound.beep(880, 0.2, d, 0.3));
+            try { navigator.vibrate?.([250, 100, 250]); } catch {}
+        }
+    };
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
+        document.addEventListener(ev, sound.unlock, { capture: true, passive: true }));
+
+    // =====================================================================
+    // TELA SEMPRE ACESA DURANTE A PARTIDA
+    // =====================================================================
+    const wake = {
+        want: false, lock: null,
+        async on() {
+            wake.want = true;
+            try {
+                if (!navigator.wakeLock || (wake.lock && !wake.lock.released)) return;
+                wake.lock = await navigator.wakeLock.request('screen');
+                if (!wake.want) wake.off();
+            } catch {}
+        },
+        off() {
+            wake.want = false;
+            try { wake.lock?.release(); } catch {}
+            wake.lock = null;
+        }
+    };
 
     // =====================================================================
     // BARALHO SEM REPETIÇÃO
-    // Embaralha tudo e tira uma carta por vez. Só repete quando TODAS saírem.
-    // Ao reembaralhar, as últimas cartas vistas vão pro fundo do monte.
-    // O estado fica salvo, então nem fechando o app as palavras se repetem.
+    // Um baralho por jogo, dividido por temas. O que já saiu fica marcado,
+    // qualquer que seja o tema escolhido. Só repete quando o tema acaba,
+    // e as últimas cartas vistas continuam de fora por mais um tempo.
     // =====================================================================
     class Deck {
-        constructor(id, items, keyFn = x => x) {
-            this.id = 'arena:deck:' + id;
-            this.map = new Map();
-            items.forEach(it => { const k = keyFn(it); if (!this.map.has(k)) this.map.set(k, it); });
-            const saved = store.get(this.id, null);
-            const valid = k => this.map.has(k);
-            this.queue = Array.isArray(saved?.queue) ? saved.queue.filter(valid) : [];
-            this.recent = Array.isArray(saved?.recent) ? saved.recent.filter(valid) : [];
-            if (!this.queue.length) this.refill();
+        constructor(id, groups, keyFn = x => x) {
+            this.id = `arena:deck2:${id}`;
+            this.items = new Map(); // chave -> { item, cats }
+            for (const [cat, list] of Object.entries(groups)) {
+                for (const item of list) {
+                    const k = keyFn(item);
+                    if (!this.items.has(k)) this.items.set(k, { item, cats: new Set() });
+                    this.items.get(k).cats.add(cat);
+                }
+            }
+            const saved = store.get(this.id, []);
+            this.seen = Array.isArray(saved) ? saved.filter(k => this.items.has(k)) : [];
         }
-        get size() { return this.map.size; }
-        get remaining() { return this.queue.length; }
-        refill() {
-            const recent = new Set(this.recent);
-            const keys = shuffle([...this.map.keys()]);
-            // pop() tira do fim: as recentes ficam no começo (saem por último)
-            this.queue = [...keys.filter(k => recent.has(k)), ...keys.filter(k => !recent.has(k))];
+        keys(cat) {
+            const all = [...this.items.keys()];
+            return cat === 'all' ? all : all.filter(k => this.items.get(k).cats.has(cat));
         }
-        draw() {
-            if (!this.queue.length) this.refill();
-            const k = this.queue.pop();
-            this.recent.push(k);
-            const cap = Math.max(1, Math.min(15, Math.floor(this.size / 3)));
-            while (this.recent.length > cap) this.recent.shift();
-            store.set(this.id, { queue: this.queue, recent: this.recent });
-            return this.map.get(k);
+        unseen(cat) {
+            const seen = new Set(this.seen);
+            return this.keys(cat).filter(k => !seen.has(k));
         }
+        draw(cat) {
+            let pool = this.unseen(cat);
+            if (!pool.length) {
+                const keys = new Set(this.keys(cat));
+                const keep = Math.min(15, Math.floor(keys.size / 3));
+                const recent = new Set(this.seen.filter(k => keys.has(k)).slice(-keep));
+                this.seen = this.seen.filter(k => !keys.has(k) || recent.has(k));
+                pool = this.unseen(cat);
+            }
+            const k = pool[Math.floor(Math.random() * pool.length)];
+            this.seen.push(k);
+            store.set(this.id, this.seen);
+            return k;
+        }
+        putBack(k) {
+            this.seen = this.seen.filter(x => x !== k);
+            store.set(this.id, this.seen);
+        }
+        item(k) { return this.items.get(k)?.item; }
     }
 
-    // =====================================================================
-    // TEMPORIZADOR (baseado no relógio real, não atrasa se o celular travar)
-    // =====================================================================
-    function createTimer({ el, onEnd }) {
-        let endAt = 0, left = 0, id = null, paused = false;
-        function tick() {
-            const s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-            el.textContent = s;
-            el.classList.toggle('urgent', s <= 10 && s > 0);
-            if (s <= 0) { stop(); onEnd?.(); }
-        }
-        function start(sec) {
-            stop();
-            el.classList.remove('small');
-            endAt = Date.now() + sec * 1000;
-            tick();
-            id = setInterval(tick, 250);
-        }
-        function pause() {
-            if (!id || paused) return;
-            left = endAt - Date.now();
-            paused = true;
-            clearInterval(id);
-        }
-        function resume() {
-            if (!paused) return;
-            paused = false;
-            endAt = Date.now() + left;
-            id = setInterval(tick, 250);
-        }
-        function stop() {
-            clearInterval(id);
-            id = null;
-            paused = false;
-            el.classList.remove('urgent');
-        }
-        return { start, pause, resume, stop };
-    }
+    const parseCards = list => list.map(s => {
+        const i = s.indexOf(':');
+        return { w: s.slice(0, i).trim(), f: s.slice(i + 1).split(',').map(x => x.trim()) };
+    });
+    const DECKS = {
+        g1: new Deck('g1', WORDS),
+        mm: new Deck('mm', MIMICS),
+        tb: new Deck('tb', Object.fromEntries(Object.entries(TABU_RAW).map(([k, v]) => [k, parseCards(v)])), c => c.w),
+        bb: new Deck('bb', BOMB)
+    };
 
     // =====================================================================
-    // CADASTRO DE JOGADORES/EQUIPES + PLACAR (reutilizado nos 3 jogos)
+    // CONFIGURAÇÕES (salvas automaticamente)
     // =====================================================================
-    function renderBoard(el, teams, currentIdx) {
-        el.replaceChildren();
-        if (!teams.length) {
-            el.append(h('p', 'muted-msg', 'Adicione jogadores/equipes para iniciar o placar.'));
-            return;
-        }
-        const top = Math.max(...teams.map(t => t.score));
-        const leaders = teams.filter(t => t.score === top).length;
-        teams.map((t, i) => ({ ...t, i }))
-            .sort((a, b) => b.score - a.score)
-            .forEach(t => {
-                const row = h('div', 'leaderboard-item' + (t.i === currentIdx ? ' current' : ''));
-                const crown = t.score === top && top > 0 ? (leaders > 1 ? '🤝 ' : '👑 ') : '';
-                row.append(
-                    h('strong', null, crown + t.name + (t.i === currentIdx ? ' • vez' : '')),
-                    h('span', null, `${t.score} pts`)
-                );
-                el.append(row);
+    function cfg(g, key) {
+        const s = GAMES[g].settings.find(x => x.key === key);
+        const v = store.get(`arena:${g}:${key}`, s.def);
+        return s.options.some(o => o[0] === v) ? v : s.def;
+    }
+    const maxRounds = g => { if (!GAMES[g].roundKey) return Infinity; const v = cfg(g, GAMES[g].roundKey); return v === FREE ? Infinity : Number(v); };
+    const category = g => cfg(g, GAMES[g].catKey);
+
+    // =====================================================================
+    // EQUIPES E PARTIDAS
+    // As equipes valem para todos os jogos; cada jogo tem o seu placar.
+    // Os pontos são ligados ao id da equipe, nunca à posição na lista.
+    // =====================================================================
+    const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const freshState = () => ({ scores: {}, round: 1, played: [], ended: false, live: null, last: null, out: [] });
+
+    // Aproveita equipes e placar da versão anterior do jogo
+    (function migrate() {
+        if (store.get('arena:teams', null)) return;
+        const list = [];
+        const idOf = name => {
+            let t = list.find(x => x.name.toLowerCase() === name.toLowerCase());
+            if (!t) list.push(t = { id: newId(), name });
+            return t.id;
+        };
+        [['g1', 'arena:g1:players'], ['mm', 'arena:mm:teams'], ['tb', 'arena:tb:teams']].forEach(([g, key]) => {
+            const old = store.get(key, null);
+            if (!Array.isArray(old) || !old.length) return;
+            const st = freshState();
+            const ids = old.filter(t => t && typeof t.name === 'string').map(t => {
+                const id = idOf(t.name);
+                st.scores[id] = Number(t.score) || 0;
+                return id;
             });
-    }
-
-    function winnerText(teams) {
-        if (!teams.length) return 'Fim de jogo!';
-        const top = Math.max(...teams.map(t => t.score));
-        if (top <= 0) return 'Fim de jogo! Ninguém pontuou 😅';
-        const names = teams.filter(t => t.score === top).map(t => t.name);
-        return names.length > 1
-            ? `Empate entre ${names.join(' e ')} 🤝`
-            : `Vencedor(a): ${names[0]} 🏆`;
-    }
-
-    function createRoster({ key, inputEl, addBtn, listEl, boardEl, onChange }) {
-        let teams = store.get(key, []);
-        if (!Array.isArray(teams)) teams = [];
-        teams = teams.filter(t => t && typeof t.name === 'string')
-                     .map(t => ({ name: t.name, score: Number(t.score) || 0 }));
-        let highlight = -1;
-
-        const save = () => store.set(key, teams);
-        const changed = () => { save(); render(); onChange?.(); };
-
-        function render() {
-            listEl.replaceChildren(...teams.map((t, i) => {
-                const badge = h('div', 'player-badge');
-                const rm = h('button', 'remove-btn', '✕');
-                rm.setAttribute('aria-label', `Remover ${t.name}`);
-                rm.onclick = () => remove(i);
-                badge.append(document.createTextNode(t.name), rm);
-                return badge;
-            }));
-            renderBoard(boardEl, teams, highlight);
-        }
-
-        function add() {
-            const name = inputEl.value.trim().slice(0, 30);
-            if (!name) return;
-            if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) {
-                toast('Esse nome já está na lista');
-                return;
-            }
-            teams.push({ name, score: 0 });
-            inputEl.value = '';
-            changed();
-        }
-
-        function remove(i) {
-            const t = teams[i];
-            if (t.score && !confirm(`Remover ${t.name}? Os ${t.score} pontos serão perdidos.`)) return;
-            teams.splice(i, 1);
-            changed();
-        }
-
-        inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
-        addBtn.addEventListener('click', add);
-
-        return {
-            get list() { return teams; },
-            addScore(i, n) { if (teams[i]) { teams[i].score += n; save(); render(); } },
-            resetScores() { teams.forEach(t => t.score = 0); save(); render(); },
-            clear() { teams = []; changed(); },
-            setHighlight(i) { highlight = i; render(); },
-            render
-        };
-    }
-
-    // =====================================================================
-    // NAVEGAÇÃO
-    // =====================================================================
-    function switchTab(index) {
-        document.querySelectorAll('.game-container').forEach((el, i) => el.classList.toggle('active', i === index));
-        document.querySelectorAll('.tab-btn').forEach((el, i) => el.classList.toggle('active', i === index));
-        // Pausa quem estiver rodando ao trocar de aba
-        [mimic, tabu].forEach(g => g.pause());
-    }
-
-    // =====================================================================
-    // JOGO 1: 1 PALAVRA, 1 MÚSICA
-    // =====================================================================
-    const g1 = (() => {
-        const $ = id => document.getElementById(id);
-        const decks = {
-            gospel: new Deck('g1-gospel', WORDS.gospel),
-            brasileira: new Deck('g1-brasileira', WORDS.brasileira)
-        };
-        const roster = createRoster({
-            key: 'arena:g1:players',
-            inputEl: $('playerName'), addBtn:$('addPlayerBtn'),
-            listEl: $('playersList'), boardEl:$('leaderboardGame1'),
-            onChange: () => { if (!$('roundActions').hidden) showActions(); }
+            if (g === 'g1') st.round = Number(store.get('arena:g1:round', 1)) || 1;
+            else st.played = ids.slice(0, Number(store.get(`arena:${g}:turn`, 0)) || 0);
+            store.set(`arena:${g}:state`, st);
         });
-
-        const catSel = $('gameCategory'), maxSel =$('maxRounds');
-        catSel.value = store.get('arena:g1:cat', 'gospel');
-        maxSel.value = store.get('arena:g1:max', '10');
-        if (!catSel.value) catSel.value = 'gospel';
-        if (!maxSel.value) maxSel.value = '10';
-
-        let round = Number(store.get('arena:g1:round', 1)) || 1;
-        let spinning = false, rotation = 0;
-
-        const timerEl = $('timerGame1');
-        const timer = createTimer({
-            el: timerEl,
-            onEnd() { timerEl.textContent = 'TEMPO ESGOTADO! ⏳'; timerEl.classList.add('small'); alarm(); }
-        });
-
-        const deck = () => decks[catSel.value];
-        const max = () => parseInt(maxSel.value, 10);
-        const isOver = () => round > max();
-
-        catSel.addEventListener('change', () => { store.set('arena:g1:cat', catSel.value); updateDeckInfo(); });
-        maxSel.addEventListener('change', () => {
-            store.set('arena:g1:max', maxSel.value);
-            updateRound();
-            isOver() ? showGameOver() : hideGameOver();
-        });
-
-        function updateRound() {
-            $('roundDisplay').textContent = max() === 999
-                ? `Rodada livre: ${round}`
-                : `Rodada ${Math.min(round, max())} de ${max()}`;
-        }
-
-        function updateDeckInfo() {
-            const d = deck();
-            $('deckInfo1').textContent = `${d.remaining} de ${d.size} palavras até começar a repetir`;
-        }
-
-        function spin() {
-            if (spinning || isOver()) return;
-            spinning = true;
-            timer.stop();
-            timerEl.hidden = true;
-            $('roundActions').hidden = true;
-            $('spinBtn').disabled = true;
-            $('currentWord').textContent = '...';$('currentWord').style.fontSize = '2rem';
-
-            rotation += 1800 + Math.floor(Math.random() * 720);
-            $('wheel').style.transform = `rotate(${rotation}deg)`;
-
-            setTimeout(() => {
-                spinning = false;
-                $('spinBtn').disabled = false;
-                $('spinBtn').hidden = true;
-                showWord(deck().draw());
-            }, 3000);
-        }
-
-        function showWord(word) {
-            const el = $('currentWord');
-            el.textContent = word;
-            el.style.fontSize = word.length > 12 ? '1rem' : '1.2rem';
-            updateDeckInfo();
-            showActions();
-            timerEl.hidden = false;
-            timer.start(30);
-        }
-
-        function swapWord() {
-            showWord(deck().draw());
-        }
-
-        function showActions() {
-            const grid = $('awardButtonsGrid');
-            const q = $('questionText');
-            grid.replaceChildren();
-            const list = roster.list;
-            if (!list.length) {
-                q.textContent = 'Adicione jogadores para marcar pontos!';
-            } else {
-                q.textContent = 'Quem cantou primeiro?';
-                list.forEach((p, i) => {
-                    const b = h('button', 'btn btn-success', `${p.name} ✅`);
-                    b.onclick = () => { roster.addScore(i, 1); endRound(); };
-                    grid.append(b);
-                });
-                if (list.length % 2) grid.lastElementChild.classList.add('full-width');
-            }
-            $('roundActions').hidden = false;
-        }
-
-        function endRound() {
-            timer.stop();
-            timerEl.hidden = true;
-            $('roundActions').hidden = true;
-            round++;
-            store.set('arena:g1:round', round);
-            updateRound();
-            if (isOver()) {
-                showGameOver();
-            } else {
-                $('spinBtn').hidden = false;
-                $('currentWord').textContent = 'Próxima!';
-            }
-        }
-
-        function showGameOver() {
-            timer.stop();
-            timerEl.hidden = true;
-            $('roundActions').hidden = true;
-            $('rouletteArea').hidden = true;
-            $('spinBtn').hidden = true;
-            $('winnerDisplay').textContent = winnerText(roster.list);$('winnerDisplay').hidden = false;
-            $('newMatchBtn').hidden = false;
-        }
-
-        function hideGameOver() {
-            $('rouletteArea').hidden = false;
-            $('winnerDisplay').hidden = true;
-            $('newMatchBtn').hidden = true;
-            if ($('roundActions').hidden)$('spinBtn').hidden = false;
-        }
-
-        function newMatch(ask) {
-            if (ask && !confirm('Começar nova partida? Os pontos voltam a zero (os jogadores continuam).')) return;
-            timer.stop();
-            timerEl.hidden = true;
-            $('roundActions').hidden = true;
-            roster.resetScores();
-            round = 1;
-            store.set('arena:g1:round', round);
-            $('currentWord').textContent = 'Gire!';
-            hideGameOver();
-            $('spinBtn').hidden = false;
-            updateRound();
-        }
-
-        function resetAll() {
-            if (!confirm('Tem certeza que deseja apagar os jogadores e o placar?')) return;
-            roster.clear();
-            newMatch(false);
-        }
-
-        roster.render();
-        updateRound();
-        updateDeckInfo();
-        if (isOver()) showGameOver();
-
-        return { spin, swapWord, pass: endRound, newMatch, resetAll };
+        if (!list.length) return;
+        store.set('arena:teams', list);
+        ['arena:g1:players', 'arena:g1:round', 'arena:mm:teams', 'arena:mm:turn', 'arena:tb:teams', 'arena:tb:turn',
+         'arena:deck:g1-gospel', 'arena:deck:g1-brasileira', 'arena:deck:tb-all', 'arena:deck:tb-geral', 'arena:deck:mm-all',
+         'arena:deck:mm-actions', 'arena:deck:mm-animals', 'arena:deck:mm-movies', 'arena:deck:mm-professions'].forEach(store.del);
     })();
 
-    // =====================================================================
-    // MOTOR DE JOGOS POR TURNO (usado pela Mímica e pelo Tabu)
-    // Cada equipe joga uma vez, os pontos da vez vão pro placar
-    // e a vez passa automaticamente pra próxima equipe.
-    // =====================================================================
-    function createTurnGame(cfg) {
-        const $ = id => document.getElementById(`${cfg.p}-${id}`);
-        const K = `arena:${cfg.p}`;
-        let turn = Number(store.get(`${K}:turn`, 0)) || 0;
-        let active = false, paused = false, points = 0, skips = 0;
+    let teams = store.get('arena:teams', []);
+    if (!Array.isArray(teams)) teams = [];
+    const S = {};
+    Object.keys(GAMES).forEach(g => { S[g] = { ...freshState(), ...store.get(`arena:${g}:state`, {}) }; });
 
-        // Configurações salvas automaticamente
-        cfg.selects.forEach(name => {
-            const el = $(name);
-            const saved = store.get(`${K}:${name}`, null);
-            if (saved !== null && [...el.options].some(o => o.value === saved)) el.value = saved;
-            el.addEventListener('change', () => {
-                store.set(`${K}:${name}`, el.value);
-                updateDeckInfo();
-                if (name === 'time' && !active) $('timer').textContent = el.value;
-            });
-        });
+    let game = store.get('arena:game', 'g1');
+    if (!GAMES[game]) game = 'g1';
 
-        const roster = createRoster({
-            key: `${K}:teams`,
-            inputEl: $('name'), addBtn:$('add'),
-            listEl: $('list'), boardEl:$('board'),
-            onChange: refresh
-        });
-        const timer = createTimer({ el: $('timer'), onEnd: finishTurn });
+    const saveState = (g = game) => store.set(`arena:${g}:state`, S[g]);
+    const saveTeams = () => store.set('arena:teams', teams);
+    const teamName = id => teams.find(t => t.id === id)?.name ?? 'Equipe';
+    const score = (g, id) => S[g].scores[id] || 0;
+    const addScore = (g, id, n) => { if (id) S[g].scores[id] = score(g, id) + n; };
+    // Bomba: o placar conta quantas vezes a bomba estourou com cada um
+    const maxLives = () => { const v = cfg('bb', 'lives'); return v === FREE ? Infinity : Number(v); };
+    const lives = id => maxLives() - score('bb', id);
+    const alive = () => teams.filter(t => lives(t.id) > 0);
+    const isOver = g => S[g].ended || S[g].round > maxRounds(g)
+        || (g === 'bb' && S.bb.round > 1 && teams.length > 0 && alive().length < 2);
+    const started = g => S[g].round > 1 || S[g].played.length > 0 || S[g].ended || !!S[g].live || Object.values(S[g].scores).some(n => n);
+    const nextTeam = g => teams.find(t => !S[g].played.includes(t.id));
 
-        const teams = () => roster.list;
-        const skipLimit = () => cfg.skipLimit ? cfg.skipLimit() : null;
-
-        function refresh() {
-            const n = teams().length;
-            turn = n ? turn % n : 0;
-            roster.setHighlight(n ? turn : -1);
-            const t = teams()[turn];
-            $('turn').textContent = t ? `Vez de: ${t.name}` : 'Cadastre as equipes para começar';
-            $('start').textContent = t ? `Começar vez de ${t.name} ▶️` : 'Começar ▶️';
+    // Quando todas as equipes já jogaram, começa a próxima rodada
+    function closeRound(g) {
+        const s = S[g];
+        if (GAMES[g].turns && teams.length && teams.every(t => s.played.includes(t.id))) {
+            s.round++;
+            s.played = [];
         }
+    }
 
-        function updateDeckInfo() {
-            const d = cfg.deck();
-            $('deckinfo').textContent = `${d.remaining} de ${d.size} cartas até começar a repetir`;
+    function resetMatch(g) { S[g] = freshState(); saveState(g); }
+
+    function addTeam(raw) {
+        const name = raw.trim().replace(/\s+/g, ' ').slice(0, 30);
+        if (!name) return false;
+        if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+            toast('Esse nome já está na lista');
+            return false;
         }
+        teams.push({ id: newId(), name });
+        saveTeams();
+        return true;
+    }
 
-        function updateSkipLabel() {
-            const btn = $('skip');
-            const lim = skipLimit();
-            btn.textContent = cfg.skipLabel + (lim == null ? '' : ` (${Math.max(0, lim - skips)})`);
-            btn.disabled = lim != null && skips >= lim;
+    async function removeTeam(id) {
+        const total = Object.keys(GAMES).some(g => score(g, id) !== 0);
+        if (total && !await ask(`Remover ${teamName(id)}?`, 'Os pontos em todos os jogos serão perdidos.', 'Remover')) return;
+        teams = teams.filter(t => t.id !== id);
+        saveTeams();
+        for (const g of Object.keys(GAMES)) {
+            const s = S[g];
+            delete s.scores[id];
+            s.played = s.played.filter(x => x !== id);
+            s.out = s.out.filter(x => x !== id);
+            if (s.last?.team === id) s.last = null;
+            closeRound(g);
+            if (!teams.length) S[g] = freshState();
+            saveState(g);
         }
-
-        function setPauseBtn() {
-            const b = $('pause');
-            b.textContent = paused ? 'Continuar ▶️' : 'Pausar ⏸️';
-            b.className = paused ? 'btn btn-primary' : 'btn btn-warning';
-            $('card').classList.toggle('blurred', paused);
-        }
-
-        function next() {
-            cfg.render(cfg.deck().draw(), $('card'));
-            updateDeckInfo();
-        }
-
-        function start() {
-            if (active) return;
-            if (!teams().length) {
-                toast('Cadastre pelo menos uma equipe');
-                $('name').focus();
-                return;
-            }
-            active = true; paused = false; points = 0; skips = 0;
-            $('points').textContent = '0';$('start').hidden = true;
-            $('live').hidden = false;
-            setPauseBtn();
-            updateSkipLabel();
-            next();
-            timer.start(parseInt($('time').value, 10));
-        }
-
-        function act(delta, isSkip) {
-            if (!active || paused) return;
-            if (isSkip) {
-                const lim = skipLimit();
-                if (lim != null && skips >= lim) { toast('Acabaram os pulos desta vez'); return; }
-                skips++;
-                updateSkipLabel();
-            }
-            points += delta;
-            $('points').textContent = points;
-            next();
-        }
-
-        function togglePause() {
-            if (!active) return;
-            paused = !paused;
-            paused ? timer.pause() : timer.resume();
-            setPauseBtn();
-        }
-
-        function pause() {
-            if (active && !paused) togglePause();
-        }
-
-        function finishTurn() {
-            if (!active) return;
-            active = false; paused = false;
-            timer.stop();
-            alarm();
-            const t = teams()[turn];
-            if (t) roster.addScore(turn, points);
-            const plural = Math.abs(points) === 1 ? 'ponto' : 'pontos';
-            $('card').classList.remove('blurred');$('card').replaceChildren(h('div', 'secret-word result',
-                `⏰ ${t ? t.name : 'Equipe'} fez ${points} ${plural}!`));
-            $('live').hidden = true;
-            $('start').hidden = false;
-            $('timer').textContent =$('time').value;
-            turn = teams().length ? (turn + 1) % teams().length : 0;
-            store.set(`${K}:turn`, turn);
-            refresh();
-        }
-
-        function cancelTurn() {
-            if (!active) return;
-            active = false; paused = false;
-            timer.stop();
-            $('live').hidden = true;
-            $('start').hidden = false;
-            $('card').classList.remove('blurred');$('card').replaceChildren(h('div', 'secret-word neutral', 'Clique em começar'));
-            $('timer').textContent =$('time').value;
-        }
-
-        function resetScores() {
-            if (!confirm('Zerar o placar? As equipes continuam cadastradas.')) return;
-            cancelTurn();
-            roster.resetScores();
-            turn = 0;
-            store.set(`${K}:turn`, turn);
-            refresh();
-        }
-
-        function clearTeams() {
-            if (!confirm('Apagar todas as equipes e o placar?')) return;
-            cancelTurn();
-            turn = 0;
-            store.set(`${K}:turn`, turn);
-            roster.clear();
-        }
-
-        refresh();
-        updateDeckInfo();
-        $('timer').textContent =$('time').value;
-
-        return { start, act, togglePause, pause, finishTurn, resetScores, clearTeams };
+        renderMenu();
     }
 
     // =====================================================================
-    // JOGO 2: MÍMICA
+    // CRONÔMETRO (usa o relógio real, não atrasa se o celular travar)
     // =====================================================================
-    const mimicDecks = {
-        all: new Deck('mm-all', Object.values(MIMICS).flat()),
-        ...Object.fromEntries(Object.entries(MIMICS).map(([k, v]) => [k, new Deck('mm-' + k, v)]))
-    };
-
-    const mimic = createTurnGame({
-        p: 'mm',
-        selects: ['theme', 'time'],
-        skipLabel: 'Passar ⏭️',
-        deck: () => mimicDecks[document.getElementById('mm-theme').value],
-        render(word, el) {
-            el.replaceChildren(h('div', 'secret-word', word));
-        }
-    });
-
-    // =====================================================================
-    // JOGO 3: TABU
-    // =====================================================================
-    const tabuDecks = {
-        all: new Deck('tb-all', [...TABU.geral], c => c.w),
-        geral: new Deck('tb-geral', TABU.geral, c => c.w)
-    };
-
-    const tabu = createTurnGame({
-        p: 'tb',
-        selects: ['theme', 'time', 'skips'],
-        skipLabel: 'Pular ⏭️',
-        deck: () => tabuDecks[document.getElementById('tb-theme').value],
-        skipLimit() {
-            const v = document.getElementById('tb-skips').value;
-            return v === 'inf' ? null : parseInt(v, 10);
+    const timer = {
+        total: 0, end: 0, left: 0, id: null, onEnd: null, lastSec: null, secret: false,
+        start(left, total, onEnd, secret = false) { // secret: não mostra nem avisa o tempo
+            timer.stop();
+            Object.assign(timer, { total, left, onEnd, secret, lastSec: null });
+            timer.resume();
         },
-        render(card, el) {
-            const wrap = h('div', 'tabu-card');
-            const ul = h('ul', 'tabu-list');
-            card.f.forEach(f => ul.append(h('li', null, f)));
-            wrap.append(h('div', 'tabu-word', card.w), h('div', 'tabu-label', 'Não pode falar:'), ul);
-            el.replaceChildren(wrap);
+        resume() {
+            if (timer.id || !timer.onEnd) return;
+            timer.end = Date.now() + timer.left;
+            timer.id = setInterval(timer.tick, 100);
+            timer.tick();
+        },
+        pause() {
+            if (!timer.id) return;
+            timer.left = Math.max(0, timer.end - Date.now());
+            clearInterval(timer.id);
+            timer.id = null;
+        },
+        stop() { clearInterval(timer.id); timer.id = null; timer.onEnd = null; },
+        tick() {
+            timer.left = Math.max(0, timer.end - Date.now());
+            if (!timer.secret) timer.paint();
+            const s = Math.ceil(timer.left / 1000);
+            if (s !== timer.lastSec) {
+                if (!timer.secret && timer.lastSec !== null && s <= 5 && s > 0) sound.tick();
+                timer.lastSec = s;
+                if (S[game].live) { S[game].live.left = timer.left; saveState(); }
+            }
+            if (timer.left <= 0) {
+                const done = timer.onEnd;
+                timer.stop();
+                done?.();
+            }
+        },
+        paint(left = timer.left, total = timer.total) {
+            const s = Math.ceil(left / 1000);
+            $('clockNum').textContent = s;
+            $('clockBar').style.transform = `scaleX(${total ? left / total : 0})`;
+            $('clock').classList.toggle('urgent', s <= 10);
         }
+    };
+
+    // =====================================================================
+    // TELAS
+    // =====================================================================
+    function show(name) {
+        ['menu', 'play', 'result', 'final'].forEach(id => { $(id).hidden = id !== name; });
+        window.scrollTo(0, 0);
+        name === 'play' ? wake.on() : wake.off();
+    }
+
+    function setGame(g) {
+        game = g;
+        store.set('arena:game', g);
+        document.body.dataset.game = g;
+        document.querySelector('meta[name="theme-color"]').content = GAMES[g].color;
+    }
+
+    // ---------- Menu ----------
+    Object.entries(GAMES).forEach(([g, def]) => {
+        const b = button('', null, () => { setGame(g); renderMenu(); });
+        const [icon, ...label] = def.tab.split(' ');
+        b.append(h('span', 'tab-icon', icon), h('span', '', label.join(' ')));
+        b.setAttribute('role', 'tab');
+        b.dataset.g = g;
+        $('tabs').append(b);
     });
+
+    function renderSound() {
+        const b = $('soundBtn');
+        b.setAttribute('aria-label', sound.on ? 'Desligar som' : 'Ligar som');
+        b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${
+            sound.on ? '<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
+    }
+    $('soundBtn').addEventListener('click', () => {
+        sound.on = !sound.on;
+        store.set('arena:sound', sound.on);
+        renderSound();
+        sound.ok();
+        toast(sound.on ? 'Som ligado' : 'Som desligado');
+    });
+
+    function renderMenu() {
+        const def = GAMES[game];
+        document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === game));
+        $('rule').textContent = def.rule;
+        renderTeams();
+        renderSettings();
+        renderMenuFoot();
+    }
+
+    function renderTeams() {
+        const def = GAMES[game], over = isOver(game);
+        const next = def.turns && !over ? nextTeam(game) : null;
+        const bomb = game === 'bb', free = bomb && maxLives() === Infinity;
+        const top = bomb ? 0 : Math.max(0, ...teams.map(t => score(game, t.id)));
+        $('scoreHead').textContent = !bomb ? 'Placar deste jogo' : free ? 'Explosões' : 'Vidas';
+        $('teamList').replaceChildren(...(teams.length ? teams.map(t => {
+            const row = h('div', 'team-row');
+            const n = bomb && !free ? Math.max(0, lives(t.id)) : score(game, t.id);
+            const name = h('span', 'team-name', (top > 0 && n === top ? '👑 ' : '') + t.name);
+            if (next && next.id === t.id && teams.length > 1) name.append(h('span', 'team-next', 'próxima'));
+            const del = button('team-del', '✕', () => removeTeam(t.id));
+            del.setAttribute('aria-label', `Remover ${t.name}`);
+            row.append(name, h('span', 'team-score', n), del);
+            return row;
+        }) : [h('p', 'teams-empty', 'Adicione quem vai jogar. A lista vale para todos os jogos.')]));
+    }
+
+    function renderSettings() {
+        $('settings').replaceChildren(...GAMES[game].settings.map(opt => {
+            const row = h('label', 'setting');
+            const sel = h('select');
+            opt.options.forEach(([v, text]) => sel.append(new Option(text, v)));
+            sel.value = cfg(game, opt.key);
+            sel.addEventListener('change', () => {
+                store.set(`arena:${game}:${opt.key}`, sel.value);
+                renderTeams();
+                renderMenuFoot();
+            });
+            row.append(h('span', '', opt.label), sel);
+            return row;
+        }));
+    }
+
+    function renderMenuFoot() {
+        const def = GAMES[game], s = S[game], deck = DECKS[game], cat = category(game);
+        $('deckInfo').textContent = `${deck.unseen(cat).length} de ${deck.keys(cat).length} ${def.unit} ainda não saíram`;
+
+        const links = [];
+        if (started(game)) {
+            links.push(button('link', 'Zerar placar', async () => {
+                if (!await ask('Zerar o placar?', 'Começa uma partida nova neste jogo. As equipes continuam na lista.', 'Zerar placar')) return;
+                resetMatch(game);
+                renderMenu();
+            }));
+            if (def.turns && s.last) links.push(button('link', 'Corrigir última vez', () => showResult(false)));
+            if (!isOver(game) && maxRounds(game) === Infinity) links.push(button('link', 'Encerrar partida', endMatch));
+        }
+        if (teams.length) links.push(button('link', 'Apagar equipes', async () => {
+            if (!await ask('Apagar todas as equipes?', 'Apaga também o placar de todos os jogos.', 'Apagar equipes')) return;
+            teams = [];
+            saveTeams();
+            Object.keys(GAMES).forEach(resetMatch);
+            renderMenu();
+        }));
+        $('menuLinks').replaceChildren(...links);
+
+        const next = nextTeam(game);
+        $('startBtn').textContent =
+            isOver(game) ? 'Ver resultado final'
+            : def.turns ? (next ? `Começar: vez de ${next.name}` : 'Começar')
+            : started(game) ? `Continuar na rodada ${s.round}` : 'Começar';
+    }
+
+    $('addForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (addTeam($('teamInput').value)) { $('teamInput').value = ''; renderMenu(); }
+        $('teamInput').focus();
+    });
+
+    $('startBtn').addEventListener('click', () => {
+        // Se um nome ficou digitado e não foi adicionado, adiciona agora
+        if ($('teamInput').value.trim()) {
+            if (!addTeam($('teamInput').value)) return;
+            $('teamInput').value = '';
+        }
+        if (isOver(game)) return showFinal();
+        play();
+    });
+
+    function play() {
+        if (GAMES[game].turns) startTurn();
+        else if (game === 'bb') openBomb();
+        else openSong();
+    }
+
+    function goMenu() {
+        phase = 'idle';
+        timer.stop();
+        renderMenu();
+        show('menu');
+    }
+
+    function endMatch() {
+        S[game].ended = true;
+        saveState();
+        showFinal();
+    }
+
+    // ---------- Carta ----------
+    function paintCard(...nodes) {
+        const card = h('div', 'card'), face = h('div', 'card-face deal');
+        face.append(...nodes);
+        card.append(face);
+        $('stage').replaceChildren(card);
+        fitWord();
+    }
+
+    // Deixa a palavra no maior tamanho que cabe na carta
+    function fitWord() {
+        const face = document.querySelector('.card-face, .bomb-in'), word = face?.querySelector('.word');
+        if (!word) return;
+        const bomb = face.classList.contains('bomb-in');
+        let size = bomb ? Math.min(120, Math.round(face.clientWidth * 0.46)) : Math.min(76, Math.round(face.clientWidth * 0.2));
+        do { word.style.fontSize = size + 'px'; size -= 2; }
+        while (size > 14 && (word.scrollWidth > word.clientWidth || face.scrollHeight > face.clientHeight));
+    }
+    // Reajusta sempre que o espaço da carta mudar (girar o celular, mais botões...)
+    if (window.ResizeObserver) new ResizeObserver(fitWord).observe($('stage'));
+    else window.addEventListener('resize', fitWord);
+    document.fonts?.ready.then(fitWord);
+
+    // =====================================================================
+    // CONTROLE DA PARTIDA
+    // phase: idle | count (3, 2, 1) | wheel | spin | run | timeup | ready | boom
+    // =====================================================================
+    let phase = 'idle';
+    let shownAt = 0;                 // quando a carta atual apareceu
+    let waiting = null;              // espera em andamento (contagem ou roleta)
+    const tooSoon = () => Date.now() - shownAt < 350; // toque duplo
+
+    const roundText = g => maxRounds(g) === Infinity ? `Rodada ${S[g].round}` : `Rodada ${S[g].round} de ${maxRounds(g)}`;
+
+    // ---------- Jogos por vez: Mímica e Tabu ----------
+    const VALUE = { ok: 1, tabu: -1, skip: 0, left: 0 };
+    const sum = log => log.reduce((n, x) => n + VALUE[x.r], 0);
+
+    function setupTurnScreen(teamId) {
+        $('topTeam').textContent = teamName(teamId);
+        $('topRound').textContent = roundText(game);
+        $('topPoints').hidden = false;
+        $('clock').hidden = false;
+        const def = GAMES[game];
+        const list = [button('btn ok big', 'Acertou', () => act('ok'))];
+        if (def.hasTabu) list.push(button('btn dark big', 'Tabu!', () => act('tabu')));
+        const skip = button('btn' + (def.hasTabu ? ' soft' : ' big'), def.skipLabel, () => act('skip'));
+        skip.id = 'skipBtn';
+        const undo = button('btn soft' + (def.hasTabu ? '' : ' full'), 'Desfazer', undoAct);
+        undo.id = 'undoBtn';
+        list.push(skip, undo);
+        $('actions').replaceChildren(...list);
+    }
+
+    function startTurn() {
+        const team = nextTeam(game);
+        if (!team) {
+            toast('Adicione pelo menos uma equipe');
+            $('teamInput').focus();
+            return;
+        }
+        const total = Number(cfg(game, 'time')) * 1000;
+        S[game].last = null;
+        setupTurnScreen(team.id);
+        $('points').textContent = '0';
+        $('pointsLabel').textContent = 'pontos';
+        timer.paint(total, total);
+        phase = 'count';
+        $('actions').inert = true;
+        $('pauseBtn').disabled = true;
+        show('play');
+
+        let n = 3;
+        const step = () => {
+            if (n === 0) {
+                $('actions').inert = false;
+                $('pauseBtn').disabled = false;
+                S[game].live = { team: team.id, log: [], card: null, left: total, total };
+                phase = 'run';
+                deal();
+                timer.start(total, total, () => finishTurn(true));
+                if (document.hidden) pause();
+                return;
+            }
+            paintCard(h('div', 'count', n), h('p', 'count-note', `Prepare-se, ${team.name}!`));
+            sound.tick();
+            n--;
+            waiting = setTimeout(step, 750);
+        };
+        step();
+    }
+
+    function deal() {
+        S[game].live.card = DECKS[game].draw(category(game));
+        showCard();
+    }
+
+    function showCard() {
+        const live = S[game].live, item = DECKS[game].item(live.card);
+        if (GAMES[game].hasTabu) {
+            const box = h('div', 'forbidden'), ul = h('ul');
+            item.f.forEach(f => ul.append(h('li', '', f)));
+            box.append(h('p', '', 'Não pode falar'), ul);
+            paintCard(h('div', 'word', item.w), box);
+        } else {
+            paintCard(h('div', 'word', item));
+        }
+        shownAt = Date.now();
+        const total = sum(live.log);
+        $('points').textContent = total;
+        $('pointsLabel').textContent = Math.abs(total) === 1 ? 'ponto' : 'pontos';
+        $('undoBtn').disabled = !live.log.length;
+        const left = skipsLeft();
+        $('skipBtn').textContent = GAMES[game].skipLabel + (left === Infinity ? '' : ` (${left})`);
+        $('skipBtn').disabled = left <= 0;
+        live.left = timer.left || live.left;
+        saveState();
+    }
+
+    function skipsLeft() {
+        if (game !== 'tb') return Infinity;
+        const lim = cfg('tb', 'skips');
+        return lim === 'inf' ? Infinity : Math.max(0, Number(lim) - S.tb.live.log.filter(x => x.r === 'skip').length);
+    }
+
+    function act(r) {
+        const live = S[game].live;
+        if (phase !== 'run' || !live || tooSoon()) return;
+        if (r === 'skip' && skipsLeft() <= 0) return;
+        live.log.push({ k: live.card, r });
+        r === 'ok' ? sound.ok() : r === 'tabu' ? sound.bad() : sound.tick();
+        deal();
+    }
+
+    function undoAct() {
+        const live = S[game].live;
+        if (phase !== 'run' || !live?.log.length || tooSoon()) return;
+        DECKS[game].putBack(live.card);
+        live.card = live.log.pop().k;
+        showCard();
+    }
+
+    function finishTurn(byTime) {
+        const s = S[game], live = s.live;
+        if (!live) return;
+        phase = 'idle';
+        timer.stop();
+        if ($('pauseDlg').open) $('pauseDlg').close();
+        const log = [...live.log, { k: live.card, r: 'left' }];
+        addScore(game, live.team, sum(log));
+        s.last = { team: live.team, log, byTime };
+        s.live = null;
+        s.played.push(live.team);
+        closeRound(game);
+        saveState();
+        if (byTime) sound.alarm();
+        showResult(true);
+    }
+
+    function cancelTurn() {
+        DECKS[game].putBack(S[game].live.card);
+        S[game].live = null;
+        saveState();
+        goMenu();
+    }
+
+    // Resultado da vez: tocar numa palavra corrige a marcação
+    function showResult(fresh) {
+        const s = S[game], { team, log, byTime } = s.last;
+        const cycle = GAMES[game].hasTabu ? ['ok', 'tabu', 'skip'] : ['ok', 'skip'];
+        const label = { ok: 'Acertou +1', tabu: 'Tabu −1', skip: 'Pulou 0', left: 'Sem tempo 0' };
+        if (!byTime) label.left = 'Não valeu 0';
+
+        const paint = () => {
+            $('resTitle').textContent = `${byTime && fresh ? 'Tempo! ' : ''}${teamName(team)} fez ${pts(sum(log))}`;
+            $('resSub').textContent = 'Marcou algo errado? Toque na palavra para corrigir.';
+            $('resList').replaceChildren(...log.map((x, i) => {
+                const b = button('', x.k, () => {
+                    const before = VALUE[x.r];
+                    x.r = cycle[(cycle.indexOf(x.r) + 1) % cycle.length];
+                    addScore(game, team, VALUE[x.r] - before);
+                    saveState();
+                    paint();
+                    $('resList').children[i].focus({ preventScroll: true });
+                });
+                b.append(h('span', `tag ${x.r}`, label[x.r]));
+                return b;
+            }));
+        };
+        paint();
+        const over = isOver(game);
+        $('resNext').textContent = over ? 'Ver resultado final' : `Começar: vez de ${nextTeam(game).name}`;
+        show('result');
+        if (fresh) lock($('result'), 1200); // toque atrasado não vale
+    }
+    $('resNext').addEventListener('click', () => isOver(game) ? showFinal() : startTurn());
+    $('resMenu').addEventListener('click', goMenu);
+
+    // ---------- 1 Palavra ----------
+    let rotation = 0;
+
+    function openSong() {
+        $('topPoints').hidden = true;
+        show('play');
+        S.g1.live ? showWord(true) : showWheel();
+    }
+
+    function showWheel() {
+        phase = 'wheel';
+        timer.stop();
+        $('clock').hidden = true;
+        $('topTeam').textContent = roundText('g1');
+        $('topRound').textContent = '';
+        const box = h('div', 'wheel-box'), wheel = h('div', 'wheel');
+        wheel.id = 'wheel';
+        wheel.style.transform = `rotate(${rotation}deg)`;
+        const hub = h('div', 'wheel-hub', 'Gire!');
+        hub.id = 'hub';
+        box.append(h('div', 'wheel-pin'), wheel, hub);
+        $('stage').replaceChildren(box);
+
+        const mini = h('div', 'mini full');
+        teams.forEach(t => { const x = h('span', '', t.name); x.append(h('b', '', score('g1', t.id))); mini.append(x); });
+        const list = [mini, button('btn go big full', 'Girar a roleta', spin)];
+        if (S.g1.last) {
+            const who = S.g1.last.team;
+            list.push(button('btn soft full', who ? `Desfazer ponto de ${teamName(who)}` : 'Voltar à palavra anterior', undoSong));
+        }
+        $('actions').replaceChildren(...list);
+        lock($('actions'), 350);
+    }
+
+    function spin() {
+        if (phase !== 'wheel') return;
+        phase = 'spin';
+        rotation += 1440 + Math.floor(Math.random() * 720);
+        $('wheel').style.transform = `rotate(${rotation}deg)`;
+        $('hub').textContent = '...';
+        $('actions').querySelectorAll('button').forEach(b => { b.disabled = true; });
+        waiting = setTimeout(() => {
+            if (phase !== 'spin') return;
+            newWord();
+            if (document.hidden) pause();
+        }, 2700);
+    }
+
+    function newWord() {
+        const total = Number(cfg('g1', 'time')) * 1000;
+        S.g1.live = { card: DECKS.g1.draw(category('g1')), left: total, total };
+        saveState();
+        showWord(true);
+    }
+
+    function showWord(run) {
+        const live = S.g1.live;
+        $('topTeam').textContent = roundText('g1');
+        $('topRound').textContent = teams.length ? 'Quem cantou primeiro?' : 'Cante uma música com esta palavra';
+        $('clock').hidden = false;
+        paintCard(h('div', 'word', live.card));
+        shownAt = Date.now();
+
+        const list = [];
+        if (teams.length) {
+            const grid = h('div', 'winners');
+            teams.forEach(t => grid.append(button('btn ok', t.name, () => award(t.id))));
+            list.push(grid, button('btn soft', 'Ninguém', () => award(null)));
+        } else {
+            list.push(button('btn go', 'Próxima', () => award(null)));
+        }
+        list.push(button('btn soft', 'Trocar palavra', () => { if (!tooSoon()) newWord(); }));
+        $('actions').replaceChildren(...list);
+        lock($('actions'), 350);
+
+        if (run && live.left > 0) {
+            phase = 'run';
+            timer.start(live.left, live.total, () => { songTimeUp(); sound.alarm(); });
+        } else {
+            timer.stop();
+            songTimeUp();
+        }
+        fitWord();
+    }
+
+    function songTimeUp() {
+        phase = 'timeup';
+        S.g1.live.left = 0;
+        saveState();
+        timer.paint(0, 1);
+        $('topRound').textContent = teams.length ? 'Tempo esgotado! Alguém cantou?' : 'Tempo esgotado!';
+    }
+
+    function award(teamId) {
+        const s = S.g1;
+        if (!s.live || tooSoon()) return;
+        timer.stop();
+        addScore('g1', teamId, 1);
+        if (teamId) sound.ok();
+        s.last = { team: teamId, card: s.live.card, total: s.live.total };
+        s.live = null;
+        s.round++;
+        saveState();
+        isOver('g1') ? showFinal() : showWheel();
+    }
+
+    function undoSong() {
+        const s = S.g1, last = s.last;
+        if (!last) return;
+        addScore('g1', last.team, -1);
+        s.round--;
+        s.ended = false;
+        s.live = { card: last.card, left: 0, total: last.total };
+        s.last = null;
+        saveState();
+        $('topPoints').hidden = true;
+        show('play');
+        showWord(false);
+    }
+
+    // ---------- Bomba Relógio ----------
+    // O tempo é sorteado a cada rodada e nunca aparece na tela.
+    const SVG_BOMB = `<svg viewBox="0 0 200 236" aria-hidden="true">
+        <path d="M118 40C122 16 146 8 164 22" fill="none" stroke="var(--tint)" stroke-width="6" stroke-linecap="round"/>
+        <g class="spark" fill="var(--sun)"><path d="M168 2l5 12 12-4-5 12 11 7-13 3 2 13-11-8-9 10-1-13-13 0 9-10-8-10 13 1z"/></g>
+        <rect x="78" y="30" width="44" height="22" rx="5" fill="#3a2b5c"/>
+        <circle cx="100" cy="136" r="99" fill="var(--ink)"/>
+        <path d="M24 116a78 78 0 0132-46" fill="none" stroke="#6a5a91" stroke-width="8" stroke-linecap="round"/></svg>`;
+    const SVG_BLAST = (() => {
+        const p = [];
+        for (let i = 0; i < 32; i++) {
+            const a = i * Math.PI / 16, r = i % 2 ? 76 : i % 4 ? 100 : 90;
+            p.push(`${(100 + r * Math.sin(a)).toFixed(1)},${(118 - r * Math.cos(a)).toFixed(1)}`);
+        }
+        return `<svg viewBox="0 0 200 236" aria-hidden="true"><polygon points="${p.join(' ')}" fill="var(--sun)"/></svg>`;
+    })();
+    let tickId = null;
+
+    function paintBomb(word, note, blast) {
+        const wrap = h('div', 'bomb-wrap'), bomb = h('div', 'bomb' + (blast ? ' blast' : ''));
+        bomb.innerHTML = blast ? SVG_BLAST : SVG_BOMB;
+        const inner = h('div', 'bomb-in');
+        if (note) inner.append(h('p', 'bomb-note', note));
+        inner.append(h('div', 'word', word));
+        bomb.append(inner);
+        wrap.append(bomb);
+        $('stage').replaceChildren(wrap);
+        fitWord();
+    }
+
+    // Tique-taque que acelera até a explosão
+    function burn(high = true) {
+        clearTimeout(tickId);
+        if (phase !== 'run' || game !== 'bb' || !timer.id) return;
+        sound.tock(high);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.querySelector('.bomb')?.animate(
+                [{ transform: 'scale(1)' }, { transform: 'scale(1.045)' }, { transform: 'scale(1)' }], 110);
+        }
+        const done = 1 - Math.max(0, timer.end - Date.now()) / timer.total;
+        tickId = setTimeout(burn, Math.max(110, 950 - 840 * done ** 1.2), !high);
+    }
+
+    function openBomb() {
+        if (teams.length === 1) {
+            toast('Adicione mais alguém para jogar');
+            $('teamInput').focus();
+            return;
+        }
+        if (!sound.on) toast('O som está desligado. Ligue no menu para ouvir o tique-taque');
+        $('topPoints').hidden = true;
+        $('clock').hidden = true;
+        show('play');
+        const live = S.bb.live;
+        !live ? showReady() : live.left > 0 ? runBomb() : showBoom();
+    }
+
+    function bombTop(text) {
+        $('topTeam').textContent = roundText('bb');
+        $('topRound').textContent = text;
+    }
+
+    function livesRow() {
+        const box = h('div', 'mini full');
+        teams.forEach(t => {
+            const free = maxLives() === Infinity, n = free ? score('bb', t.id) : lives(t.id);
+            const x = h('span', !free && n <= 0 ? 'gone' : '', t.name);
+            x.append(h('b', '', free ? `💥 ${n}` : n > 0 ? `❤️ ${n}` : 'fora'));
+            box.append(x);
+        });
+        return box;
+    }
+
+    function showReady() {
+        phase = 'ready';
+        timer.stop();
+        const last = S.bb.last, who = last?.team;
+        const gone = who && lives(who) <= 0;
+        bombTop(!who ? 'Quem está com o celular começa'
+            : gone ? `${teamName(who)} saiu. Quem está ao lado começa` : `${teamName(who)} começa`);
+        paintBomb('Prontos?');
+        const list = [livesRow(), button('btn go big full', 'Acender o pavio', lightBomb)];
+        if (last) list.push(button('btn soft full', who ? `Desfazer explosão de ${teamName(who)}` : 'Voltar à explosão anterior', undoBomb));
+        $('actions').replaceChildren(...list);
+        lock($('actions'), 500);
+    }
+
+    function lightBomb() {
+        if (phase !== 'ready') return;
+        const [min, max] = cfg('bb', 'fuse').split('-').map(Number);
+        const total = Math.round((min + Math.random() * (max - min)) * 1000);
+        S.bb.live = { card: DECKS.bb.draw(category('bb')), left: total, total };
+        saveState();
+        runBomb();
+    }
+
+    function paintChallenge() {
+        const card = S.bb.live.card;
+        BOMB.silabas.includes(card) ? paintBomb(card, 'Palavras com') : paintBomb(card);
+    }
+
+    function runBomb() {
+        const live = S.bb.live;
+        phase = 'run';
+        bombTop('Não vale repetir resposta');
+        paintChallenge();
+        // Sem botões aqui: evita toque sem querer enquanto o celular passa de mão
+        $('actions').replaceChildren(h('p', 'pass full', 'Respondeu? Passe o celular!'));
+        timer.start(live.left, live.total, () => { sound.boom(); showBoom(); }, true);
+        burn();
+    }
+
+    function swapBomb() {
+        S.bb.live.card = DECKS.bb.draw(category('bb'));
+        saveState();
+        paintChallenge();
+    }
+
+    function showBoom() {
+        phase = 'boom';
+        clearTimeout(tickId);
+        timer.stop();
+        S.bb.live.left = 0;
+        saveState();
+        bombTop(`O desafio era: ${BOMB.silabas.includes(S.bb.live.card) ? 'palavras com ' : ''}${S.bb.live.card}`);
+        paintBomb('BUM!', null, true);
+        if (teams.length) {
+            const grid = h('div', 'winners');
+            alive().forEach(t => grid.append(button('btn', t.name, () => explode(t.id))));
+            $('actions').replaceChildren(h('p', 'actions-title full', 'Com quem estava o celular?'), grid);
+        } else {
+            $('actions').replaceChildren(button('btn go big full', 'Próxima bomba', () => explode(null)));
+        }
+        lock($('actions'), 1200); // toque atrasado não vale
+    }
+
+    function explode(id) {
+        const s = S.bb;
+        if (phase !== 'boom' || !s.live) return;
+        addScore('bb', id, 1);
+        if (id && lives(id) <= 0) s.out.push(id);
+        s.last = { team: id, card: s.live.card };
+        s.live = null;
+        s.round++;
+        saveState();
+        isOver('bb') ? showFinal() : showReady();
+    }
+
+    function undoBomb() {
+        const s = S.bb, last = s.last;
+        if (!last) return;
+        addScore('bb', last.team, -1);
+        s.out = s.out.filter(x => x !== last.team);
+        s.round--;
+        s.ended = false;
+        s.live = { card: last.card, left: 0, total: 1 };
+        s.last = null;
+        saveState();
+        openBomb();
+    }
+
+    // Vence quem sobrou; os outros ficam na ordem em que saíram
+    function showBombFinal() {
+        const s = S.bb, free = maxLives() === Infinity;
+        const key = t => lives(t.id) > 0 ? score('bb', t.id) : 1e6 - s.out.indexOf(t.id);
+        const ranked = teams.map(t => ({ name: t.name, id: t.id, k: key(t) })).sort((a, b) => a.k - b.k);
+        const first = ranked.filter(t => t.k === ranked[0].k);
+        const played = Object.values(s.scores).some(n => n > 0) && ranked.length > 0;
+        const won = played && first.length < Math.max(2, ranked.length);
+        $('finTitle').textContent = !played ? 'Fim de jogo!'
+            : first.length > 1 ? `Empate entre ${joinNames(first.map(t => t.name))}!` : `🏆 ${first[0].name} venceu!`;
+        const n = played ? (free ? score('bb', first[0].id) : Math.max(0, lives(first[0].id))) : 0;
+        $('finSub').textContent = !played ? (teams.length ? 'Nenhuma vida foi perdida.' : '')
+            : free ? (n ? `Com só ${n} ${n === 1 ? 'explosão' : 'explosões'}.` : 'Sem nenhuma explosão.')
+            : `Terminou com ${n} ${n === 1 ? 'vida' : 'vidas'}.`;
+        $('finRank').hidden = !ranked.length;
+        $('finRank').replaceChildren(...ranked.map(t => {
+            const pos = ranked.findIndex(x => x.k === t.k) + 1;
+            const row = h('div', 'rank-row' + (pos === 1 && played ? ' first' : ''));
+            const left = lives(t.id);
+            row.append(h('span', 'rank-pos', `${pos}º`), h('span', 'team-name', t.name),
+                h('span', 'team-score', free ? `💥 ${score('bb', t.id)}` : left > 0 ? `❤️ ${left}` : 'fora'));
+            return row;
+        }));
+        $('finUndo').hidden = !s.last;
+        show('final');
+        lock($('final'), 500);
+        if (won) confetti();
+    }
+
+    // ---------- Pausa ----------
+    function pause() {
+        if ($('pauseDlg').open || $('play').hidden || phase === 'count' || phase === 'spin') return;
+        timer.pause();
+        const s = S[game], live = s.live, def = GAMES[game];
+        if (live && phase === 'run') { live.left = timer.left; saveState(); }
+        // Ninguém pode espiar a carta durante a pausa
+        $('stage').style.visibility = 'hidden';
+        $('pauseTitle').textContent = def.turns ? `Vez de ${teamName(live.team)}` : 'Partida pausada';
+        $('pauseText').textContent = game === 'bb' && phase === 'run' ? 'O pavio parou de queimar.' : phase === 'run' ? `O tempo parou em ${Math.ceil(timer.left / 1000)} s.` : roundText(game) + '.';
+        const close = fn => () => { $('pauseDlg').close(); fn?.(); };
+        const list = [button('btn go', 'Continuar', close())];
+        if (def.turns) {
+            list.push(button('btn plain', 'Encerrar a vez e somar os pontos', close(() => finishTurn(false))));
+            list.push(button('btn plain', 'Cancelar a vez sem pontos', close(cancelTurn)));
+        } else {
+            if (game === 'bb' && phase === 'run') list.push(button('btn plain', 'Trocar o desafio', close(swapBomb)));
+            list.push(button('btn plain', 'Voltar ao menu', close(goMenu)));
+            if (started(game)) list.push(button('btn plain', 'Encerrar partida', close(() => { s.live = null; endMatch(); })));
+        }
+        $('pauseBtns').replaceChildren(...list);
+        $('pauseDlg').showModal();
+    }
+    // Fechar a janela (botão Continuar ou Esc) retoma o jogo
+    $('pauseDlg').addEventListener('close', () => {
+        $('stage').style.visibility = '';
+        shownAt = Date.now();
+        if (phase === 'run' && !$('play').hidden) { timer.resume(); if (game === 'bb') burn(); }
+    });
+    $('pauseBtn').addEventListener('click', pause);
+
+    // Saiu do app ou bloqueou a tela: pausa sozinho
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { if (phase === 'run') pause(); }
+        else if (wake.want) wake.on();
+    });
+
+    // ---------- Fim da partida ----------
+    function showFinal() {
+        phase = 'idle';
+        timer.stop();
+        $('finUndo').textContent = game === 'bb' ? 'Desfazer a última rodada' : 'Desfazer o último ponto';
+        if (game === 'bb') return showBombFinal();
+        const ranked = teams.map(t => ({ name: t.name, n: score(game, t.id) })).sort((a, b) => b.n - a.n);
+        const top = ranked[0]?.n ?? 0;
+        const winners = ranked.filter(t => t.n === top).map(t => t.name);
+        const won = ranked.length > 0 && top > 0;
+        $('finTitle').textContent =
+            !won ? (ranked.length ? 'Fim de jogo! Ninguém pontuou' : 'Fim de jogo!')
+            : ranked.length === 1 ? `${winners[0]} fez ${pts(top)}!`
+            : winners.length > 1 ? `Empate entre ${joinNames(winners)}!`
+            : `🏆 ${winners[0]} venceu!`;
+        $('finSub').textContent = won && ranked.length > 1
+            ? `${winners.length > 1 ? 'Cada um com' : 'Com'} ${pts(top)}.`
+            : ranked.length ? '' : 'Adicione equipes no menu para marcar pontos.';
+        $('finRank').hidden = !ranked.length;
+        $('finRank').replaceChildren(...ranked.map(t => {
+            const pos = ranked.findIndex(x => x.n === t.n) + 1;
+            const row = h('div', 'rank-row' + (pos === 1 && won ? ' first' : ''));
+            row.append(h('span', 'rank-pos', `${pos}º`), h('span', 'team-name', t.name), h('span', 'team-score', t.n));
+            return row;
+        }));
+        $('finUndo').hidden = !(game === 'g1' && S.g1.last);
+        show('final');
+        lock($('final'), 500);
+        if (won) confetti();
+    }
+    $('finAgain').addEventListener('click', () => {
+        resetMatch(game);
+        play();
+    });
+    $('finUndo').addEventListener('click', () => game === 'bb' ? undoBomb() : undoSong());
+    $('finMenu').addEventListener('click', goMenu);
+
+    function confetti() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const box = h('div', 'confetti');
+        for (let i = 0; i < 50; i++) {
+            const p = h('i');
+            p.style.cssText = `left:${Math.random() * 100}%;background:${['#ffd02e', '#fff', '#59d99a', '#ff8fb0'][i % 4]};animation-delay:${Math.random()}s;--dx:${Math.random() * 120 - 60}px;--r:${Math.random() * 1080}deg`;
+            box.append(p);
+        }
+        document.body.append(box);
+        setTimeout(() => box.remove(), 4000);
+    }
+
+    // =====================================================================
+    // INÍCIO
+    // Se a página fechou no meio de uma vez, volta pausado de onde parou.
+    // =====================================================================
+    renderSound();
+    TURN_GAMES.forEach(g => {
+        const live = S[g].live;
+        if (live && (!teams.some(t => t.id === live.team) || !DECKS[g].item(live.card))) { S[g].live = null; saveState(g); }
+    });
+    ['g1', 'bb'].forEach(g => {
+        if (S[g].live && !DECKS[g].item(S[g].live.card)) { S[g].live = null; saveState(g); }
+    });
+
+    const pending = TURN_GAMES.find(g => S[g].live);
+    setGame(pending || game);
+    renderMenu();
+    if (pending) {
+        const live = S[game].live;
+        setupTurnScreen(live.team);
+        show('play');
+        phase = 'run';
+        showCard();
+        timer.start(live.left, live.total, () => finishTurn(true));
+        pause();
+    }
     </script>
 </body>
 </html>
