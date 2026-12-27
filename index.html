@@ -1070,6 +1070,7 @@
         flag: '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>',
         help: '<path d="M8.5 9a3.5 3.5 0 116 2.4c-1.4 1.2-2.5 1.8-2.5 3.3M12 18.6v.1"/>',
         check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+        bell: '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15zM10.5 21h3"/>',
         swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
         soundOn: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/>',
         soundOff: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'
@@ -1129,61 +1130,135 @@
 
     // =====================================================================
     // SOM E VIBRAÇÃO
-    // Tenta ligar o áudio a cada toque até o navegador liberar (iPhone).
+    // Cuidados com o iPhone/iPad:
+    // 1. Por padrão, o som de páginas fica mudo no modo silencioso. O jogo pede
+    //    o mesmo canal usado por apps de música e vídeo (veja channel).
+    // 2. O áudio só pode ser ligado dentro de um toque (veja unlock).
+    // 3. Ao sair do app ou bloquear a tela, o áudio pode voltar mudo mesmo
+    //    dizendo que está ligado. Por isso ele é refeito no próximo toque.
     // =====================================================================
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     const sound = {
         on: store.get('arena:sound', true),
-        ctx: null,
-        unlock() {
+        ctx: null, stale: false, triedAt: 0, silent: null,
+
+        channel() {
             try {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (!sound.ctx && AC) sound.ctx = new AC();
-                if (sound.ctx && sound.ctx.state !== 'running') sound.ctx.resume();
+                if (navigator.audioSession) { // iOS 16.4 ou mais novo
+                    navigator.audioSession.type = sound.on ? 'playback' : 'auto';
+                    return;
+                }
+            } catch {}
+            if (!IOS) return;
+            // iOS antigo: um áudio em silêncio, tocando sem parar, abre o canal de mídia
+            try {
+                if (!sound.on) { sound.silent?.pause(); return; }
+                if (!sound.silent) {
+                    const n = 22050, v = new DataView(new ArrayBuffer(44 + n));
+                    const txt = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+                    txt(0, 'RIFF'); v.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+                    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 44100, true);
+                    v.setUint16(32, 1, true); v.setUint16(34, 8, true); txt(36, 'data'); v.setUint32(40, n, true);
+                    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+                    const el = sound.silent = document.createElement('audio');
+                    el.src = URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
+                    el.loop = true;
+                    el.setAttribute('playsinline', '');
+                    el.setAttribute('x-webkit-airplay', 'deny');
+                }
+                if (sound.silent.paused) sound.silent.play()?.catch(() => {});
             } catch {}
         },
-        beep(freq, dur = 0.12, delay = 0, vol = 0.2) {
-            if (!sound.on || !sound.ctx) return;
+
+        build() {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            try { sound.ctx?.close()?.catch?.(() => {}); } catch {}
+            sound.ctx = new AC();
+            sound.stale = false;
+            sound.triedAt = 0;
+        },
+
+        // Chamado a cada toque: liga, religa ou refaz o áudio quando preciso
+        unlock() {
+            if (!sound.on) return;
             try {
-                const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
-                const t = sound.ctx.currentTime + delay;
+                sound.channel();
+                const stuck = sound.triedAt && Date.now() - sound.triedAt > 600;
+                if (!sound.ctx || sound.stale || (stuck && sound.ctx.state !== 'running')) sound.build();
+                const c = sound.ctx;
+                if (!c) return;
+                if (c.state === 'running') { sound.triedAt = 0; return; }
+                if (!sound.triedAt) sound.triedAt = Date.now();
+                c.resume()?.catch?.(() => {});
+                const s = c.createBufferSource(); // um som vazio "acorda" o áudio
+                s.buffer = c.createBuffer(1, 1, 22050);
+                s.connect(c.destination);
+                s.start(0);
+            } catch {}
+        },
+
+        // Toca agora ou assim que o áudio acordar; se demorar, desiste (som atrasado confunde)
+        run(fn) {
+            const c = sound.ctx;
+            if (!sound.on || !c) return;
+            const go = () => { try { fn(c, c.currentTime); } catch {} };
+            if (c.state === 'running') return go();
+            const asked = Date.now();
+            try { c.resume()?.then(() => { if (c === sound.ctx && Date.now() - asked < 400) go(); }).catch(() => {}); } catch {}
+        },
+
+        beep(freq, dur = 0.12, delay = 0, vol = 0.2, type = 'sine') {
+            sound.run((c, now) => {
+                const o = c.createOscillator(), g = c.createGain(), t = now + delay;
+                o.type = type;
                 o.frequency.value = freq;
-                o.connect(g); g.connect(sound.ctx.destination);
+                o.connect(g); g.connect(c.destination);
                 g.gain.setValueAtTime(vol, t);
                 g.gain.exponentialRampToValueAtTime(0.001, t + dur);
                 o.start(t); o.stop(t + dur);
-            } catch {}
+            });
         },
-        tick() { sound.beep(660, 0.08); },
-        ok() { sound.beep(660, 0.1); sound.beep(990, 0.16, 0.09); },
-        bad() { sound.beep(180, 0.28); },
-        // Tique-taque: som curto e seco, alternando dois tons
-        tock(high) { sound.beep(high ? 1500 : 1050, 0.05, 0, 0.35); },
+        tick() { sound.beep(660, 0.08, 0, 0.3); },
+        ok() { sound.beep(660, 0.1, 0, 0.3); sound.beep(990, 0.16, 0.09, 0.3); },
+        bad() { sound.beep(220, 0.28, 0, 0.2, 'sawtooth'); },
+        // Tique-taque: curto e seco, alternando dois tons
+        tock(high) { sound.beep(high ? 1600 : 1100, 0.045, 0, 0.22, 'square'); },
+        // Explosão com médios e agudos, para aparecer também no alto-falante pequeno do celular
         boom() {
             try { navigator.vibrate?.([500, 80, 300]); } catch {}
-            if (!sound.on || !sound.ctx) return;
-            try {
-                const c = sound.ctx, t = c.currentTime, len = 1.4;
-                const buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+            sound.run((c, t) => {
+                const len = 1.4, buf = c.createBuffer(1, Math.round(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0);
                 for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
                 const noise = c.createBufferSource(), low = c.createBiquadFilter(), g = c.createGain();
                 noise.buffer = buf;
                 low.type = 'lowpass';
-                low.frequency.setValueAtTime(2600, t);
-                low.frequency.exponentialRampToValueAtTime(90, t + len);
-                g.gain.setValueAtTime(0.9, t);
+                low.frequency.setValueAtTime(6000, t);
+                low.frequency.exponentialRampToValueAtTime(300, t + len);
+                g.gain.setValueAtTime(1, t);
                 g.gain.exponentialRampToValueAtTime(0.001, t + len);
                 noise.connect(low); low.connect(g); g.connect(c.destination);
                 noise.start(t);
-                sound.beep(65, 0.7, 0, 0.7);
-            } catch {}
+            });
+            sound.beep(65, 0.7, 0, 0.5);
+            sound.beep(150, 0.45, 0, 0.3, 'sawtooth');
         },
         alarm() {
-            [0, 0.22, 0.44].forEach(d => sound.beep(880, 0.2, d, 0.3));
+            [0, 0.22, 0.44].forEach(d => sound.beep(880, 0.2, d, 0.35));
             try { navigator.vibrate?.([250, 100, 250]); } catch {}
         }
     };
     ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
         document.addEventListener(ev, sound.unlock, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (IOS) sound.stale = true;
+            sound.silent?.pause();
+        } else if (sound.on) {
+            try { sound.ctx?.resume()?.catch?.(() => {}); } catch {}
+        }
+    });
 
     // =====================================================================
     // TELA SEMPRE ACESA DURANTE A PARTIDA
@@ -1480,6 +1555,8 @@
         sound.on = !sound.on;
         store.set('arena:sound', sound.on);
         renderSound();
+        sound.channel();
+        sound.unlock();
         sound.ok();
     }
     $('soundBtn').addEventListener('click', () => {
@@ -1494,6 +1571,21 @@
             row.querySelector('small').textContent = sound.on ? 'Toque para desligar' : 'Toque para ligar';
         };
         paint();
+        return row;
+    }
+
+    function testSoundRow() {
+        const row = sheetRow('bell', 'Testar o som', 'Toca o tique-taque e a explosão', () => {
+            const say = text => { row.querySelector('small').textContent = text; };
+            if (!sound.on) return say('O som está desligado. Ligue na linha acima.');
+            say('Tocando...');
+            [0, 300, 600, 900].forEach((ms, i) => setTimeout(() => sound.tock(i % 2 === 0), ms));
+            setTimeout(sound.boom, 1200);
+            const c = sound.ctx, from = c?.currentTime;
+            setTimeout(() => say(sound.ctx?.state === 'running' && (sound.ctx !== c || c.currentTime > from)
+                ? 'Não ouviu? Aumente o volume e confira se não há fone Bluetooth ligado.'
+                : 'O aparelho bloqueou o som. Toque aqui de novo ou reabra a página.'), 2400);
+        });
         return row;
     }
 
@@ -1661,7 +1753,7 @@
         const then = fn => () => { $('moreDlg').close(); fn(); };
         const rows = [sheetRow('help', 'Como jogar', 'As regras em quatro passos', showHow)];
         if (def.turns && s.last) rows.push(sheetRow('check', 'Corrigir a última vez', `Mudar o que foi marcado para ${teamName(s.last.team)}`, then(() => showResult(false))));
-        rows.push(soundRow());
+        rows.push(soundRow(), testSoundRow());
         if (started(game) && !isOver(game)) rows.push(sheetRow('flag', 'Encerrar a partida', 'Mostrar quem está ganhando e terminar', async () => {
             if (await askEnd()) then(endMatch)();
         }));
