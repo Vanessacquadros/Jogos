@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#5a23b8">
+    <meta name="theme-color" content="#1d1235">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Arena">
@@ -34,9 +34,11 @@
             --display: 'Paytone One', system-ui, -apple-system, sans-serif;
             --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
-        body[data-game="mm"] { --table: #07609a; --deep: #04426c; --tint: #dcefff; }
-        body[data-game="tb"] { --table: #b3123f; --deep: #7e0828; --tint: #ffe3ea; }
-        body[data-game="bb"] { --table: #b5420a; --deep: #7d2a03; --tint: #ffe9db; }
+        [data-game="hub"] { --table: #1d1235; --deep: #35265f; --tint: #ece4ff; }
+        [data-game="g1"] { --table: #5a23b8; --deep: #3f1588; --tint: #ece4ff; }
+        [data-game="mm"] { --table: #07609a; --deep: #04426c; --tint: #dcefff; }
+        [data-game="tb"] { --table: #b3123f; --deep: #7e0828; --tint: #ffe3ea; }
+        [data-game="bb"] { --table: #b5420a; --deep: #7d2a03; --tint: #ffe9db; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         [hidden] { display: none !important; }
@@ -84,6 +86,7 @@
             font-size: 1.15rem;
             line-height: 1.15;
             text-align: center;
+            text-wrap: balance;
             overflow-wrap: break-word;
             user-select: none;
             -webkit-user-select: none;
@@ -96,16 +99,10 @@
         .btn.dark { --face: var(--ink); --edge: #000; --label: #fff; }
         .btn.soft { --face: var(--deep); --label: #fff; box-shadow: none; }
         .btn.soft:active:not(:disabled) { box-shadow: none; }
+        .btn.danger { --face: var(--bad); --edge: #7e0828; --label: #fff; }
+        .btn.plain { --face: var(--tint); box-shadow: none; }
         .btn.big { min-height: 4.75rem; font-size: 1.45rem; }
 
-        .link {
-            min-height: 2.75rem;
-            padding: .4rem .6rem;
-            color: #fff;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            font-size: .95rem;
-        }
         .icon-btn {
             flex: none;
             width: 2.9rem;
@@ -120,51 +117,81 @@
         /* --- PAPEL: placar, cartas e resultado --- */
         .paper { background: var(--paper); color: var(--ink); border-radius: 18px; }
 
-        /* --- MENU --- */
+        /* --- INÍCIO --- */
         .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: .9rem; }
         .brand h1 { font: 800 1.9rem/1 var(--display); }
 
-        .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; padding: .3rem; border-radius: 16px; background: var(--deep); }
-        .tabs button { min-height: 3.6rem; padding: .3rem .1rem; border-radius: 12px; font-weight: 700; font-size: clamp(.8rem, 3.7vw, .95rem); line-height: 1.25; white-space: nowrap; }
-        .tab-icon { display: block; font-size: 1.25rem; line-height: 1.3; }
-        .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); }
-
-        .rule { font: 800 1.5rem/1.2 var(--display); margin: 1.4rem 0 1.1rem; text-wrap: balance; }
-
-        .teams { padding: 1rem 1.1rem 1.1rem; }
-        .teams-head { display: flex; justify-content: space-between; font-size: .9rem; color: var(--ink-soft); }
-        .team-row { display: flex; align-items: center; gap: .6rem; min-height: 3rem; border-bottom: 1px solid var(--tint); }
-        .team-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
-        .team-next { font-weight: 600; font-size: .8rem; background: var(--sun); border-radius: 6px; padding: .1rem .4rem; margin-left: .4rem; white-space: nowrap; }
-        .team-score { font: 800 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
-        .team-del { width: 2.75rem; height: 2.75rem; margin-right: -.7rem; color: var(--ink-soft); font-size: 1.05rem; }
-        .teams-empty { padding: .8rem 0; color: var(--ink-soft); }
-        .add { display: flex; gap: .5rem; margin-top: .9rem; }
-        .add input {
-            flex: 1; min-width: 0; min-height: 3rem; padding: 0 .9rem;
-            border: 2px solid var(--table); border-radius: 12px; background: #fff; color: var(--ink);
+        .crew {
+            display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.9rem;
+            padding: .6rem .7rem .6rem 1.1rem; margin-bottom: .9rem;
+            border-radius: 18px; background: #fff; color: var(--ink); text-align: left;
         }
-        .add input::placeholder { color: var(--ink-soft); opacity: 1; }
-        .add button { min-height: 3rem; padding: 0 1rem; border-radius: 12px; background: var(--table); color: #fff; font-weight: 700; }
+        .crew-text { flex: 1; min-width: 0; }
+        .crew-text b { display: block; line-height: 1.25; }
+        .crew-text small { display: block; font-size: .92rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .settings { margin: 1.1rem 0 .4rem; }
-        .setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; border-bottom: 1px solid var(--deep); }
-        .setting span { font-weight: 600; }
+        .tiles { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(11rem, 1fr); gap: .9rem .8rem; max-height: 36rem; margin-bottom: 1rem; }
+        .tile {
+            position: relative; display: flex; flex-direction: column; min-width: 0; padding: .9rem .9rem .8rem; overflow: hidden;
+            border-radius: 22px; background: var(--table); box-shadow: 0 5px 0 var(--deep); color: #fff; text-align: left;
+            transition: transform .06s, box-shadow .06s;
+        }
+        .tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep); }
+        .tile-art { flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; container-type: size; }
+        .tile-tag + .tile-art { margin-top: 1.5rem; }
+        .tile-name { font: 800 1.4rem/1.1 var(--display); margin-top: .5rem; }
+        .tile-line { font-size: .88rem; line-height: 1.25; min-height: 2.5em; margin-top: .15rem; }
+        .tile-tag { position: absolute; z-index: 2; top: .6rem; left: .6rem; padding: .15rem .5rem; border-radius: 7px; background: var(--sun); color: var(--ink); font-weight: 700; font-size: .78rem; white-space: nowrap; }
+
+        .art-wheel { position: relative; width: min(82cqh, 78cqw, 10rem); aspect-ratio: 1; border-radius: 50%; border: 5px solid var(--deep); background: repeating-conic-gradient(#fff 0 30deg, #a47bf0 30deg 60deg, var(--sun) 60deg 90deg, #7d47dd 90deg 120deg); }
+        .art-wheel::before { content: ''; position: absolute; inset: 31%; border-radius: 50%; background: var(--deep); }
+        .art-wheel::after { content: ''; position: absolute; top: -11px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 16px solid var(--ink); border-bottom: 0; }
+        .art-card { position: relative; height: min(86cqh, 82cqw, 10rem); aspect-ratio: 4 / 5; }
+        .art-card::before { content: ''; position: absolute; inset: 0; border-radius: 11px; background: var(--deep); transform: rotate(-9deg); }
+        .art-card span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; border-radius: 11px; background: #fff; transform: rotate(5deg); font-size: min(38cqh, 38cqw, 4.6rem); line-height: 1; }
+        .art-card i { width: 58%; height: 5%; border-radius: 9px; background: var(--bad); }
+        .art-card i:first-child { width: 74%; height: 13%; margin-bottom: 3%; background: var(--ink); }
+        .art-bomb { width: min(78cqh, 78cqw, 9rem); }
+        .art-bomb svg { display: block; width: 100%; overflow: visible; }
+
+        /* --- TELA DO JOGO --- */
+        .lobby-name { flex: 1; min-width: 0; font: 800 1.8rem/1.1 var(--display); text-align: center; }
+        .rule { font-size: 1.05rem; line-height: 1.35; text-align: center; margin: .7rem auto 1.1rem; max-width: 30ch; text-wrap: balance; }
+
+        .board { padding: .9rem 1.1rem .7rem; }
+        .board-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .2rem; }
+        .board-head h3 { font-size: 1rem; color: var(--ink-soft); }
+        .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .9rem; border-radius: 99px; background: var(--tint); color: var(--ink); font-weight: 700; font-size: .95rem; }
+        .chip svg { width: 1.05rem; height: 1.05rem; }
+        #teamList.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4rem; }
+        .team-row { display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; border-top: 1px solid var(--tint); }
+        .team-row.gone { color: var(--ink-soft); }
+        .team-name { flex: 1; min-width: 0; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+        .team-next { display: inline-block; font-weight: 700; font-size: .8rem; background: var(--sun); border-radius: 6px; padding: .1rem .4rem; margin-left: .4rem; white-space: nowrap; }
+        .team-score { font: 800 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
+        .team-score.lives { font-size: 1rem; letter-spacing: .05em; }
+        .board-empty { padding: .4rem 0 .5rem; color: var(--ink-soft); }
+        .board-empty .btn { margin-top: .8rem; }
+
+        .settings { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+        .setting { position: relative; flex: 1 1 28%; min-width: 0; }
+        .setting:first-child { flex-basis: 100%; }
+        .setting span { position: absolute; top: .55rem; left: .9rem; font-size: .82rem; pointer-events: none; }
         .setting select {
             appearance: none; -webkit-appearance: none;
-            max-width: 65%; min-height: 2.75rem; padding: 0 2.3rem 0 .9rem;
-            border: 0; border-radius: 10px; color: #fff; font-weight: 700; text-overflow: ellipsis;
-            background: var(--deep) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'><path d='M1 1.5l5 5 5-5'/></svg>") no-repeat right .85rem center / .75rem;
+            width: 100%; height: 3.9rem; padding: 1.35rem 1.9rem 0 .9rem;
+            border: 0; border-radius: 14px; color: #fff; font-weight: 700; font-size: 1.05rem; text-overflow: ellipsis;
+            background: var(--deep) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'><path d='M1 1.5l5 5 5-5'/></svg>") no-repeat right .8rem center / .75rem;
         }
         .setting option { background: #fff; color: var(--ink); }
-        .deck-info { font-size: .9rem; margin-top: .7rem; }
-        .menu-links { display: flex; flex-wrap: wrap; justify-content: space-between; margin: .3rem -.6rem .8rem; }
+        .deck-info { font-size: .88rem; text-align: center; margin: .8rem 0 .2rem; }
 
         .stick { position: sticky; bottom: 0; margin: auto -1.1rem 0; padding: .8rem 1.1rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--table); transition: background-color .25s; }
 
         /* --- PARTIDA --- */
         #play { height: 100vh; height: 100dvh; gap: .8rem; overflow: hidden; }
         .top { display: flex; align-items: center; gap: .8rem; }
+        .icon-btn svg, .chip svg, .sheet-ico svg, .round-x svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
         .top-btn { flex: none; display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 3.1rem; font-size: .8rem; font-weight: 700; line-height: 1.1; }
         .top-btn:active:not(:disabled) .icon-btn { background: var(--ink); }
         .top-btn:disabled { opacity: .45; }
@@ -220,13 +247,13 @@
         .wheel-pin { position: absolute; z-index: 2; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 17px solid transparent; border-top: 30px solid var(--ink); border-bottom: 0; }
         .wheel-hub { position: absolute; inset: 27%; border-radius: 50%; background: var(--deep); display: grid; place-items: center; font: 800 1.4rem/1.1 var(--display); text-align: center; }
 
-        .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.1rem; max-height: 6.5rem; overflow-y: auto; }
-        .mini b { font-family: var(--display); font-weight: 800; margin-left: .25rem; }
+        .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; max-height: 6.5rem; overflow-y: auto; }
+        .mini > span { padding: .2rem .65rem; border-radius: 99px; background: var(--deep); font-size: .95rem; }
+        .mini b { font-family: var(--display); font-weight: 800; margin-left: .35rem; }
+        #resBoard { margin-bottom: 1rem; }
 
         .mini .gone { opacity: .7; text-decoration: line-through; }
 
-        .tab-live { position: relative; }
-        .tab-live::after { content: ''; position: absolute; top: .35rem; right: .45rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--sun); border: 1px solid var(--ink); }
 
         /* --- BOMBA --- */
         .bomb-wrap { width: 100%; height: 100%; display: grid; place-items: center; container-type: size; }
@@ -255,16 +282,56 @@
         .rank-row:last-child { border-bottom: 0; }
         .rank-pos { width: 2.1rem; color: var(--ink-soft); font-weight: 700; }
         .rank-row.first .team-name { font: 800 1.35rem/1.2 var(--display); }
-        .stick .btn + .link { display: block; margin: .3rem auto 0; }
-        .stick .link { display: block; margin: .3rem auto 0; }
+        .pair { display: flex; gap: .7rem; margin-top: .95rem; }
+        .pair .btn { flex: 1; min-width: 0; min-height: 3rem; padding: .4rem .5rem; font-size: 1rem; }
+        .final-top { margin: auto 0 .4rem; text-align: center; }
+        .trophy { font-size: 4.6rem; line-height: 1; }
+        #final .rank { margin-bottom: auto; }
 
-        /* --- JANELAS --- */
-        dialog { margin: auto; width: min(24rem, calc(100vw - 2.2rem)); padding: 1.4rem 1.3rem 1.5rem; border: 0; border-radius: 22px; background: #fff; color: var(--ink); }
-        dialog::backdrop { background: var(--deep); opacity: .82; }
-        dialog h2 { font: 800 1.5rem/1.15 var(--display); margin-bottom: .4rem; overflow-wrap: anywhere; }
-        dialog p { color: var(--ink-soft); margin-bottom: 1.1rem; }
-        dialog .btn + .btn { margin-top: .9rem; }
-        dialog .btn.plain { --face: var(--tint); box-shadow: none; }
+        /* --- JANELAS: sobem do rodapé, perto do polegar --- */
+        dialog { border: 0; color: var(--ink); background: #fff; }
+        dialog::backdrop { background: rgba(15, 8, 32, .72); }
+        .sheet {
+            width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; margin: auto auto 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: 1.4rem 1.2rem calc(1.3rem + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0;
+        }
+        .sheet[open] { animation: rise .2s ease-out; }
+        @keyframes rise { from { transform: translateY(45%); opacity: 0; } }
+        .sheet h2 { font: 800 1.5rem/1.15 var(--display); overflow-wrap: anywhere; }
+        .sheet h2 + p { color: var(--ink-soft); margin: .3rem 0 1.1rem; }
+        .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+        .round-x { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--tint); display: grid; place-items: center; }
+        .round-x svg { width: 1.2rem; height: 1.2rem; }
+        .sheet-row { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 4rem; padding: .5rem 0; border-top: 1px solid var(--tint); text-align: left; }
+        .sheet-row:first-child { border-top: 0; }
+        .btn + .sheet-row { margin-top: 1rem; border-top: 0; }
+        .sheet-ico { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 13px; background: var(--tint); display: grid; place-items: center; }
+        .sheet-ico svg { width: 1.35rem; height: 1.35rem; }
+        .sheet-row b { display: block; font-size: 1.05rem; line-height: 1.25; }
+        .sheet-row small { display: block; font-size: .9rem; line-height: 1.3; color: var(--ink-soft); }
+        .sheet-row.danger b { color: var(--bad); }
+        .sheet-row.danger .sheet-ico { background: var(--bad); color: #fff; }
+        .sheet-row:active .sheet-ico { background: var(--sun); color: var(--ink); }
+        .sheet-foot { display: flex; gap: .7rem; margin-top: 1rem; }
+        .sheet-foot .btn { flex: 1; min-width: 0; }
+        .how { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+        .how li { padding: .35rem 0 .35rem .3rem; }
+        .how li::marker { font-family: var(--display); font-weight: 800; color: var(--table); }
+
+        /* Equipes: ocupa a tela toda, com o campo no alto para o teclado não cobrir */
+        .sheet.tall { height: 92vh; height: 92dvh; }
+        .sheet.tall[open] { display: flex; flex-direction: column; }
+        .add { display: flex; gap: .5rem; }
+        .add input { flex: 1; min-width: 0; min-height: 3.2rem; padding: 0 .9rem; border: 2px solid var(--ink); border-radius: 13px; background: #fff; color: var(--ink); }
+        .add input::placeholder { color: var(--ink-soft); opacity: 1; }
+        .add button { min-height: 3.2rem; padding: 0 1.1rem; border-radius: 13px; background: var(--ink); color: #fff; font-weight: 700; }
+        .team-err { min-height: 1.5rem; padding-top: .2rem; font-size: .92rem; font-weight: 600; color: var(--bad); }
+        .crew-list { flex: 1; min-height: 0; overflow-y: auto; }
+        .crew-row { display: flex; align-items: center; gap: .5rem; border-top: 1px solid var(--tint); }
+        .crew-row:first-child { border-top: 0; }
+        .crew-row input { flex: 1; min-width: 0; min-height: 3.2rem; padding: 0 .3rem; border: 0; border-radius: 8px; background: none; font-weight: 700; font-size: 1.05rem; text-overflow: ellipsis; }
+        .crew-row button { flex: none; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; color: var(--ink-soft); }
+        .crew-row svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
         .toast {
             position: fixed; z-index: 60; left: 50%; bottom: 6.5rem; transform: translateX(-50%);
@@ -281,6 +348,18 @@
         /* Celular deitado: carta de um lado, botões do outro */
         @media (orientation: landscape) and (max-height: 520px) {
             #play { max-width: 960px; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); gap: .5rem 1.2rem; }
+            #hub, #lobby { max-width: 900px; }
+            .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(8.6rem, 1fr); }
+            .tile-line { display: none; }
+            .tile-name { font-size: 1.2rem; white-space: nowrap; }
+            #lobby { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+            #lobby .top, #lobby .stick { grid-column: 1 / -1; }
+            #lobby .stick { align-self: end; }
+            #lobby .rule { display: none; }
+            #lobby .top { margin-bottom: .6rem; }
+            #lobby .board { grid-column: 1; grid-row: 2 / 4; }
+            #lobby .settings { grid-column: 2; grid-row: 2; margin-top: 0; }
+            #lobby .deck-info { grid-column: 2; grid-row: 3; }
             #play .top { grid-column: 2; }
             #play .clock { grid-column: 2; }
             #play .stage { grid-column: 1; grid-row: 1 / -1; }
@@ -294,7 +373,17 @@
             .forbidden li { font-size: 1.05rem; line-height: 1.25; }
         }
         /* Celulares pequenos */
-        @media (max-width: 360px) { .top { gap: .55rem; } .top-team { font-size: 1.1rem; } }
+        @media (max-width: 360px) {
+            .top { gap: .55rem; }
+            .top-team { font-size: 1.1rem; }
+            .crew { padding-left: .9rem; gap: .5rem; }
+            .crew .chip { padding: 0 .7rem; font-size: .88rem; }
+            .crew-text b { font-size: .95rem; }
+            .tile { padding: .75rem .75rem .6rem; }
+            .tile-name { font-size: 1.25rem; }
+            .tile-tag { font-size: .72rem; padding: .1rem .4rem; }
+            .rule { margin: .5rem auto .8rem; font-size: 1rem; }
+        }
         @media (orientation: portrait) and (max-height: 620px) {
             .forbidden { margin-top: .4rem; padding-top: .4rem; }
             .forbidden li { line-height: 1.25; }
@@ -302,6 +391,8 @@
         }
         @media (min-width: 700px) and (min-height: 700px) {
             .screen { max-width: 680px; }
+            .sheet { margin: auto; border-radius: 26px; }
+            .sheet.tall { height: 36rem; }
             .card { max-height: 32rem; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -309,32 +400,38 @@
         }
     </style>
 </head>
-<body data-game="g1">
+<body data-game="hub">
 
-    <!-- ================= MENU ================= -->
-    <main class="screen" id="menu">
+    <!-- ================= INÍCIO: escolha do jogo ================= -->
+    <main class="screen" id="hub">
         <header class="brand">
             <h1>🎮 Arena</h1>
             <button class="icon-btn" id="soundBtn"></button>
         </header>
+        <button class="crew" id="hubTeams"></button>
+        <div class="tiles" id="tiles"></div>
+        <div class="stick" id="hubFoot"><button class="btn go big" id="hubResume"></button></div>
+    </main>
 
-        <nav class="tabs" id="tabs" role="tablist" aria-label="Jogos"></nav>
-
+    <!-- ================= TELA DO JOGO: placar e ajustes ================= -->
+    <main class="screen" id="lobby" hidden>
+        <div class="top">
+            <button class="top-btn" id="lobbyBack"></button>
+            <h2 class="lobby-name" id="lobbyName"></h2>
+            <button class="top-btn" id="lobbyMore"></button>
+        </div>
         <p class="rule" id="rule"></p>
 
-        <section class="paper teams" aria-label="Equipes e placar">
-            <div class="teams-head"><span>Equipes</span><span id="scoreHead"></span></div>
+        <section class="paper board" aria-label="Placar">
+            <div class="board-head">
+                <h3 id="scoreHead"></h3>
+                <button class="chip" id="editTeams"></button>
+            </div>
             <div id="teamList"></div>
-            <form class="add" id="addForm">
-                <input id="teamInput" aria-label="Nome da equipe ou jogador" placeholder="Equipe ou jogador" maxlength="30" autocomplete="off" enterkeyhint="done">
-                <button>Adicionar</button>
-            </form>
         </section>
 
-        <section class="settings" id="settings" aria-label="Configurações"></section>
+        <section class="settings" id="settings" aria-label="Ajustes da partida"></section>
         <p class="deck-info" id="deckInfo"></p>
-
-        <div class="menu-links" id="menuLinks"></div>
 
         <div class="stick"><button class="btn go big" id="startBtn"></button></div>
     </main>
@@ -342,19 +439,13 @@
     <!-- ================= PARTIDA ================= -->
     <main class="screen" id="play" hidden>
         <div class="top">
-            <button class="top-btn" id="homeBtn">
-                <span class="icon-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2.5 11.2l1.4 1.6L5 11.9V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-8.1l1.1.9 1.4-1.6z"/></svg></span>
-                Menu
-            </button>
+            <button class="top-btn" id="homeBtn"></button>
             <div class="top-info">
                 <div class="top-team" id="topTeam"></div>
                 <div class="top-round" id="topRound"></div>
             </div>
             <div class="top-points" id="topPoints"><b id="points">0</b><span id="pointsLabel">pontos</span></div>
-            <button class="top-btn" id="pauseBtn">
-                <span class="icon-btn"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></span>
-                Pausar
-            </button>
+            <button class="top-btn" id="pauseBtn"></button>
         </div>
         <div class="clock" id="clock">
             <div class="clock-num" id="clockNum" role="timer"></div>
@@ -369,35 +460,67 @@
         <h2 class="headline" id="resTitle"></h2>
         <p class="sub" id="resSub"></p>
         <div class="paper review" id="resList"></div>
+        <div id="resBoard"></div>
         <div class="stick">
             <button class="btn go big" id="resNext"></button>
-            <button class="link" id="resMenu">Voltar ao menu</button>
+            <div class="pair">
+                <button class="btn soft" id="resLobby">Placar e ajustes</button>
+                <button class="btn soft" id="resHub">Menu</button>
+            </div>
         </div>
     </main>
 
     <!-- ================= FIM DA PARTIDA ================= -->
     <main class="screen" id="final" hidden>
-        <h2 class="headline" id="finTitle"></h2>
-        <p class="sub" id="finSub"></p>
+        <div class="final-top">
+            <div class="trophy" id="finIcon" aria-hidden="true"></div>
+            <h2 class="headline" id="finTitle"></h2>
+            <p class="sub" id="finSub"></p>
+        </div>
         <div class="paper rank" id="finRank"></div>
         <div class="stick">
             <button class="btn go big" id="finAgain">Jogar de novo</button>
-            <button class="link" id="finUndo">Desfazer o último ponto</button>
-            <button class="link" id="finMenu">Voltar ao menu</button>
+            <div class="pair">
+                <button class="btn soft" id="finUndo">Desfazer</button>
+                <button class="btn soft" id="finLobby">Ajustes</button>
+                <button class="btn soft" id="finHub">Menu</button>
+            </div>
         </div>
     </main>
 
-    <dialog id="pauseDlg" aria-labelledby="pauseTitle">
+    <!-- ================= JANELAS ================= -->
+    <dialog class="sheet" id="pauseDlg" aria-labelledby="pauseTitle">
         <h2 id="pauseTitle">Pausado</h2>
         <p id="pauseText"></p>
         <div id="pauseBtns"></div>
     </dialog>
 
-    <dialog id="askDlg" aria-labelledby="askTitle">
+    <dialog class="sheet" id="moreDlg" aria-labelledby="moreTitle">
+        <div class="sheet-head"><h2 id="moreTitle"></h2><button class="round-x" data-close aria-label="Fechar"></button></div>
+        <div id="moreBody"></div>
+    </dialog>
+
+    <dialog class="sheet tall" id="teamsDlg" aria-labelledby="teamsTitle">
+        <div class="sheet-head"><h2 id="teamsTitle">Quem vai jogar?</h2><button class="round-x" data-close aria-label="Fechar"></button></div>
+        <form class="add" id="addForm">
+            <input id="teamInput" aria-label="Nome da equipe ou jogador" placeholder="Equipe ou jogador" maxlength="30" autocomplete="off" enterkeyhint="done">
+            <button>Adicionar</button>
+        </form>
+        <p class="team-err" id="teamErr" role="alert"></p>
+        <div class="crew-list" id="crewList"></div>
+        <div class="sheet-foot">
+            <button class="btn plain" id="clearTeams">Apagar todas</button>
+            <button class="btn go" id="teamsDone">Pronto</button>
+        </div>
+    </dialog>
+
+    <dialog class="sheet" id="askDlg" aria-labelledby="askTitle">
         <h2 id="askTitle"></h2>
         <p id="askText"></p>
-        <button class="btn dark" id="askYes"></button>
-        <button class="btn plain" id="askNo">Cancelar</button>
+        <div class="sheet-foot">
+            <button class="btn plain" id="askNo">Cancelar</button>
+            <button class="btn danger" id="askYes"></button>
+        </div>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -827,50 +950,78 @@
     // A primeira opção marcada em "def" é a padrão.
     // =====================================================================
     const FREE = '999'; // sem número fixo de rodadas
-    const secs = list => list.map(n => [String(n), `${n} segundos`]);
+    const secs = list => list.map(n => [String(n), `${n} s`]);
 
     const GAMES = {
         g1: {
-            tab: '🎵 1 Palavra', color: '#5a23b8',
+            name: '1 Palavra', line: 'Cante antes dos outros',
+            how: [
+                "Gire a roleta para sortear uma palavra.",
+                "Quem lembrar primeiro canta um trecho de música que tenha essa palavra.",
+                "Toque no nome de quem cantou para marcar o ponto.",
+                "Ninguém lembrou? Toque em Ninguém ou troque a palavra."
+            ],
+            color: '#5a23b8',
             rule: 'Saiu a palavra? Ganha quem cantar primeiro uma música com ela.',
             unit: 'palavras',
             settings: [
                 { key: 'cat', label: 'Músicas', def: 'gospel', options: [['gospel', 'Gospel'], ['brasileira', 'Brasileiras'], ['all', 'Todas']] },
-                { key: 'time', label: 'Tempo para cantar', def: '30', options: secs([15, 30, 45, 60]) },
-                { key: 'max', label: 'Rodadas', def: '10', options: [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], [FREE, 'Sem limite']] }
+                { key: 'time', label: 'Tempo', def: '30', options: secs([15, 30, 45, 60]) },
+                { key: 'max', label: 'Rodadas', def: '10', options: [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], [FREE, 'Livre']] }
             ],
             catKey: 'cat', roundKey: 'max'
         },
         mm: {
-            tab: '🎭 Mímica', color: '#07609a',
+            name: 'Mímica', line: 'Só com gestos',
+            how: [
+                "Uma pessoa da equipe fica com o celular e vê a carta.",
+                "Ela faz gestos, sem falar nem fazer sons, e a equipe tenta adivinhar.",
+                "Acertou vale 1 ponto. Passar não tira ponto.",
+                "Quando o tempo acaba, é a vez da próxima equipe."
+            ],
+            color: '#07609a',
             rule: 'Faça sua equipe adivinhar só com gestos, sem falar nada.',
             unit: 'cartas',
             settings: [
                 { key: 'theme', label: 'Tema', def: 'all', options: [['all', 'Todos'], ['actions', 'Ações do dia a dia'], ['animals', 'Animais'], ['movies', 'Filmes e personagens'], ['professions', 'Profissões'], ['sports', 'Esportes e jogos'], ['objects', 'Objetos'], ['situations', 'Emoções e situações'], ['bible', 'Histórias bíblicas']] },
-                { key: 'time', label: 'Tempo por vez', def: '60', options: secs([30, 60, 90, 120]) },
-                { key: 'rounds', label: 'Vezes de cada equipe', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem limite']] }
+                { key: 'time', label: 'Tempo', def: '60', options: secs([30, 60, 90, 120]) },
+                { key: 'rounds', label: 'Rodadas', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Livre']] }
             ],
             catKey: 'theme', roundKey: 'rounds', turns: true, skipLabel: 'Passar'
         },
         tb: {
-            tab: '🚫 Tabu', color: '#b3123f',
+            name: 'Tabu', line: 'Sem dizer as proibidas',
+            how: [
+                "Uma pessoa da equipe vê a carta e dá dicas falando.",
+                "Ela não pode dizer a palavra nem as que aparecem em vermelho.",
+                "Alguém da outra equipe olha junto para fiscalizar.",
+                "Acertou vale 1 ponto. Falou palavra proibida, toque em Tabu! e perde 1. Pular não conta."
+            ],
+            color: '#b3123f',
             rule: 'Faça sua equipe adivinhar sem dizer as palavras proibidas.',
             unit: 'cartas',
             settings: [
                 { key: 'theme', label: 'Tema', def: 'all', options: [['all', 'Todos'], ['geral', 'Geral'], ['biblico', 'Bíblico'], ['comida', 'Comidas e bebidas'], ['lugares', 'Lugares']] },
-                { key: 'time', label: 'Tempo por vez', def: '60', options: secs([45, 60, 90]) },
-                { key: 'skips', label: 'Pulos por vez', def: '3', options: [['1', '1'], ['3', '3'], ['5', '5'], ['inf', 'Sem limite']] },
-                { key: 'rounds', label: 'Vezes de cada equipe', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem limite']] }
+                { key: 'time', label: 'Tempo', def: '60', options: secs([45, 60, 90]) },
+                { key: 'skips', label: 'Pulos', def: '3', options: [['1', '1'], ['3', '3'], ['5', '5'], ['inf', 'Livre']] },
+                { key: 'rounds', label: 'Rodadas', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Livre']] }
             ],
             catKey: 'theme', roundKey: 'rounds', turns: true, skipLabel: 'Pular', hasTabu: true
         },
         bb: {
-            tab: '💣 Bomba', color: '#b5420a',
+            name: 'Bomba', line: 'Passe antes do BUM',
+            how: [
+                "Acenda o pavio e leia o desafio em voz alta.",
+                "Responda e passe o celular para a pessoa ao lado, sem repetir resposta.",
+                "O tique-taque acelera, mas ninguém sabe quando a bomba estoura.",
+                "Quem estiver com o celular no BUM perde uma vida. Vence quem sobrar."
+            ],
+            color: '#b5420a',
             rule: 'Responda ao desafio e passe o celular. Quem estiver com ele na hora do BUM perde uma vida.',
             unit: 'desafios',
             settings: [
                 { key: 'kind', label: 'Desafios', def: 'all', options: [['all', 'Misturados'], ['silabas', 'Sílabas'], ['categorias', 'Categorias']] },
-                { key: 'fuse', label: 'Tempo até explodir', def: '20-50', options: [['10-25', 'Curto (10 a 25 s)'], ['20-50', 'Médio (20 a 50 s)'], ['40-90', 'Longo (40 a 90 s)']] },
+                { key: 'fuse', label: 'Explode em', def: '20-50', options: [['10-25', '10 a 25 s'], ['20-50', '20 a 50 s'], ['40-90', '40 a 90 s']] },
                 { key: 'lives', label: 'Vidas', def: '3', options: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5'], [FREE, 'Sem eliminar']] }
             ],
             catKey: 'kind'
@@ -906,6 +1057,38 @@
         b.addEventListener('click', onClick);
         return b;
     }
+    // Ícones (traço simples, mesma família)
+    const ICON = {
+        home: '<path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5M10 20v-5h4v5"/>',
+        back: '<path d="M15 5l-7 7 7 7"/>',
+        more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        pause: '<path d="M8.5 5v14M15.5 5v14" stroke-width="4"/>',
+        edit: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>',
+        close: '<path d="M6 6l12 12M18 6L6 18"/>',
+        trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
+        reset: '<path d="M5 9a8 8 0 111 8M5 4v5h5"/>',
+        flag: '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>',
+        help: '<path d="M8.5 9a3.5 3.5 0 116 2.4c-1.4 1.2-2.5 1.8-2.5 3.3M12 18.6v.1"/>',
+        check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+        swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+        soundOn: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/>',
+        soundOff: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'
+    };
+    const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
+    function topBtn(id, name, label, fn) {
+        $(id).innerHTML = `<span class="icon-btn">${icon(name)}</span>${label}`;
+        $(id).addEventListener('click', fn);
+    }
+    // Linha de opção: ícone, nome e o que acontece ao tocar
+    function sheetRow(name, title, text, fn, danger) {
+        const b = button('sheet-row' + (danger ? ' danger' : ''), null, fn);
+        const ico = h('span', 'sheet-ico'), box = h('span');
+        ico.innerHTML = icon(name);
+        box.append(h('b', '', title), h('small', '', text));
+        b.append(ico, box);
+        return b;
+    }
+
     const pts = n => `${n} ${Math.abs(n) === 1 ? 'ponto' : 'pontos'}`;
     const joinNames = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a.at(-1)}`;
 
@@ -929,6 +1112,13 @@
     }
     $('askYes').addEventListener('click', () => $('askDlg').close('yes'));
     $('askNo').addEventListener('click', () => $('askDlg').close(''));
+
+    // Fechar pelo X ou tocando fora (a pausa só fecha em Continuar)
+    document.querySelectorAll('[data-close]').forEach(b => {
+        b.innerHTML = icon('close');
+        b.addEventListener('click', () => b.closest('dialog').close());
+    });
+    ['moreDlg', 'teamsDlg', 'askDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
 
     // Ignora toques por um instante (evita o toque atrasado e o toque duplo)
     function lock(el, ms) {
@@ -1156,16 +1346,17 @@
 
     function resetMatch(g) { S[g] = freshState(); saveState(g); }
 
+    const cleanName = raw => raw.trim().replace(/\s+/g, ' ').slice(0, 30);
+    const nameTaken = (name, id) => teams.some(t => t.id !== id && t.name.toLowerCase() === name.toLowerCase());
+
+    // Devolve o texto do erro, ou vazio se deu certo
     function addTeam(raw) {
-        const name = raw.trim().replace(/\s+/g, ' ').slice(0, 30);
-        if (!name) return false;
-        if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) {
-            toast('Esse nome já está na lista');
-            return false;
-        }
+        const name = cleanName(raw);
+        if (!name) return 'Digite um nome.';
+        if (nameTaken(name)) return `${name} já está na lista.`;
         teams.push({ id: newId(), name });
         saveTeams();
-        return true;
+        return '';
     }
 
     async function removeTeam(id) {
@@ -1184,7 +1375,7 @@
             if (!teams.length) S[g] = freshState();
             saveState(g);
         }
-        renderMenu();
+        refresh();
     }
 
     // =====================================================================
@@ -1236,82 +1427,205 @@
     // =====================================================================
     // TELAS
     // =====================================================================
+    const SCREENS = ['hub', 'lobby', 'play', 'result', 'final'];
     function show(name) {
-        ['menu', 'play', 'result', 'final'].forEach(id => { $(id).hidden = id !== name; });
+        SCREENS.forEach(id => { $(id).hidden = id !== name; });
+        document.body.dataset.game = name === 'hub' ? 'hub' : game;
+        document.querySelector('meta[name="theme-color"]').content = name === 'hub' ? '#1d1235' : GAMES[game].color;
         window.scrollTo(0, 0);
         if (name === 'play') $('toast').classList.remove('show');
         name === 'play' ? wake.on() : wake.off();
-        // O botão "voltar" do celular leva ao menu, em vez de fechar o jogo
-        try { if (name !== 'menu' && !history.state?.arena) history.pushState({ arena: 1 }, ''); } catch {}
+        // O botão "voltar" do celular volta uma tela, em vez de fechar o jogo
+        try { if (name !== 'hub' && !history.state?.arena) history.pushState({ arena: 1 }, ''); } catch {}
     }
     window.addEventListener('popstate', () => {
-        if (!$('menu').hidden) return;
-        if ($('pauseDlg').open) $('pauseDlg').close();
-        leave();
+        if (!$('hub').hidden) return;
+        document.querySelectorAll('dialog[open]').forEach(d => d.close());
+        $('lobby').hidden ? leave('lobby') : goHub();
     });
 
     function setGame(g) {
         game = g;
         store.set('arena:game', g);
-        document.body.dataset.game = g;
-        document.querySelector('meta[name="theme-color"]').content = GAMES[g].color;
     }
 
-    // ---------- Menu ----------
-    Object.entries(GAMES).forEach(([g, def]) => {
-        const b = button('', null, () => { setGame(g); renderMenu(); });
-        const [icon, ...label] = def.tab.split(' ');
-        b.append(h('span', 'tab-icon', icon), h('span', '', label.join(' ')));
-        b.setAttribute('role', 'tab');
-        b.dataset.g = g;
-        $('tabs').append(b);
-    });
+    function goHub() {
+        phase = 'idle';
+        timer.stop();
+        renderHub();
+        show('hub');
+        try { if (history.state?.arena) history.back(); } catch {}
+    }
 
+    function goLobby() {
+        phase = 'idle';
+        timer.stop();
+        renderLobby();
+        show('lobby');
+    }
+
+    // Atualiza a tela aberta depois de mudar equipes ou placar
+    function refresh() {
+        if (!$('hub').hidden) renderHub();
+        if (!$('lobby').hidden) renderLobby();
+        if ($('teamsDlg').open) renderCrew();
+    }
+
+    // ---------- Som ----------
     function renderSound() {
-        const b = $('soundBtn');
-        b.setAttribute('aria-label', sound.on ? 'Desligar som' : 'Ligar som');
-        b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${
-            sound.on ? '<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
+        $('soundBtn').setAttribute('aria-label', sound.on ? 'Desligar som' : 'Ligar som');
+        $('soundBtn').innerHTML = icon(sound.on ? 'soundOn' : 'soundOff');
     }
-    $('soundBtn').addEventListener('click', () => {
+    function toggleSound() {
         sound.on = !sound.on;
         store.set('arena:sound', sound.on);
         renderSound();
         sound.ok();
+    }
+    $('soundBtn').addEventListener('click', () => {
+        toggleSound();
         toast(sound.on ? 'Som ligado' : 'Som desligado');
     });
-
-    function renderMenu() {
-        const def = GAMES[game];
-        document.querySelectorAll('#tabs button').forEach(b => {
-            b.setAttribute('aria-selected', b.dataset.g === game);
-            // Bolinha amarela: tem rodada guardada nesse jogo
-            const live = !!S[b.dataset.g].live;
-            b.classList.toggle('tab-live', live);
-            b.title = live ? 'Rodada em andamento' : '';
-        });
-        $('rule').textContent = def.rule;
-        renderTeams();
-        renderSettings();
-        renderMenuFoot();
+    function soundRow() {
+        const row = sheetRow('soundOn', '', '', () => { toggleSound(); paint(); });
+        const paint = () => {
+            row.querySelector('.sheet-ico').innerHTML = icon(sound.on ? 'soundOn' : 'soundOff');
+            row.querySelector('b').textContent = sound.on ? 'Som ligado' : 'Som desligado';
+            row.querySelector('small').textContent = sound.on ? 'Toque para desligar' : 'Toque para ligar';
+        };
+        paint();
+        return row;
     }
 
-    function renderTeams() {
-        const def = GAMES[game], over = isOver(game);
-        const next = def.turns && !over ? nextTeam(game) : null;
-        const bomb = game === 'bb', free = bomb && maxLives() === Infinity;
+    // ---------- Início ----------
+    const ART = {
+        g1: () => '<div class="art-wheel"></div>',
+        mm: () => '<div class="art-card"><span>🎭</span></div>',
+        tb: () => '<div class="art-card"><span><i></i><i></i><i></i><i></i></span></div>',
+        bb: () => `<div class="art-bomb">${SVG_BOMB}</div>`
+    };
+
+    function renderHub() {
+        $('hubTeams').innerHTML = `<span class="crew-text"><b></b><small></small></span><span class="chip">${icon('edit')}${teams.length ? 'Editar' : 'Adicionar'}</span>`;
+        $('hubTeams').querySelector('b').textContent = teams.length ? `${teams.length} ${teams.length === 1 ? 'participante' : 'participantes'}` : 'Quem vai jogar?';
+        $('hubTeams').querySelector('small').textContent = teams.length ? teams.map(t => t.name).join(', ') : 'Vale para todos os jogos';
+
+        $('tiles').replaceChildren(...Object.entries(GAMES).map(([g, def]) => {
+            const b = button('tile', null, () => { setGame(g); goLobby(); });
+            b.dataset.game = g;
+            const art = h('span', 'tile-art');
+            art.innerHTML = ART[g]();
+            const tag = S[g].live ? 'Rodada guardada' : started(g) && !isOver(g) ? 'Em andamento' : '';
+            if (tag) b.append(h('span', 'tile-tag', tag));
+            b.append(art, h('span', 'tile-name', def.name), h('span', 'tile-line', def.line));
+            return b;
+        }));
+
+        const g = S[game].live ? game : Object.keys(GAMES).find(k => S[k].live);
+        $('hubFoot').hidden = !g;
+        if (g) {
+            $('hubResume').textContent = `Continuar ${GAMES[g].name}`;
+            $('hubResume').onclick = () => { setGame(g); resume(); };
+        }
+    }
+    $('hubTeams').addEventListener('click', () => openTeams());
+
+    // ---------- Equipes ----------
+    function openTeams(message = '') {
+        renderCrew();
+        $('teamErr').textContent = message;
+        $('teamInput').value = '';
+        $('teamsDlg').showModal();
+        // Só abre o teclado sozinho quando ainda falta gente
+        teams.length < 2 ? $('teamInput').focus() : $('teamsDone').focus({ preventScroll: true });
+    }
+
+    function renderCrew() {
+        $('crewList').replaceChildren(...(teams.length ? teams.map(t => {
+            const row = h('div', 'crew-row'), input = h('input'), del = button('', null, () => removeTeam(t.id));
+            input.value = t.name;
+            input.maxLength = 30;
+            input.setAttribute('aria-label', `Nome de ${t.name}`);
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+            input.addEventListener('change', () => {
+                const name = cleanName(input.value);
+                $('teamErr').textContent = name && nameTaken(name, t.id) ? `${name} já está na lista.` : '';
+                if (name && !nameTaken(name, t.id)) { t.name = name; saveTeams(); }
+                input.value = t.name;
+            });
+            del.innerHTML = icon('trash');
+            del.setAttribute('aria-label', `Remover ${t.name}`);
+            row.append(input, del);
+            return row;
+        }) : [h('p', 'board-empty', 'Digite o nome de cada equipe ou jogador. A lista vale para todos os jogos.')]));
+        $('clearTeams').hidden = !teams.length;
+    }
+
+    function submitTeam() {
+        const error = addTeam($('teamInput').value);
+        $('teamErr').textContent = error;
+        if (error) return false;
+        $('teamInput').value = '';
+        renderCrew();
+        $('crewList').scrollTop = $('crewList').scrollHeight;
+        return true;
+    }
+    $('addForm').addEventListener('submit', e => {
+        e.preventDefault();
+        submitTeam();
+        $('teamInput').focus();
+    });
+    $('teamsDone').addEventListener('click', () => {
+        // Se um nome ficou digitado e não foi adicionado, adiciona agora
+        if ($('teamInput').value.trim() && !submitTeam()) return;
+        $('teamsDlg').close();
+    });
+    $('clearTeams').addEventListener('click', async () => {
+        if (!await ask('Apagar todas as equipes?', 'O placar de todos os jogos também será apagado.', 'Apagar todas')) return;
+        teams = [];
+        saveTeams();
+        Object.keys(GAMES).forEach(resetMatch);
+        refresh();
+    });
+    $('teamsDlg').addEventListener('close', refresh);
+
+    // ---------- Tela do jogo ----------
+    topBtn('lobbyBack', 'back', 'Jogos', goHub);
+    topBtn('lobbyMore', 'more', 'Opções', openMore);
+    $('editTeams').innerHTML = `${icon('edit')}Equipes`;
+    $('editTeams').addEventListener('click', () => openTeams());
+
+    function renderLobby() {
+        $('lobbyName').textContent = GAMES[game].name;
+        $('rule').textContent = GAMES[game].rule;
+        renderBoard();
+        renderSettings();
+        renderStart();
+    }
+
+    function renderBoard() {
+        const def = GAMES[game], bomb = game === 'bb', free = bomb && maxLives() === Infinity;
+        const next = def.turns && !isOver(game) ? nextTeam(game) : null;
         const top = bomb ? 0 : Math.max(0, ...teams.map(t => score(game, t.id)));
-        $('scoreHead').textContent = !bomb ? 'Placar deste jogo' : free ? 'Explosões' : 'Vidas';
-        $('teamList').replaceChildren(...(teams.length ? teams.map(t => {
-            const row = h('div', 'team-row');
-            const n = bomb && !free ? Math.max(0, lives(t.id)) : score(game, t.id);
+        $('scoreHead').textContent = !bomb ? 'Placar' : free ? 'Explosões' : 'Vidas';
+        $('editTeams').hidden = !teams.length;
+        $('teamList').className = teams.length > 5 ? 'many' : '';
+        if (!teams.length) {
+            const box = h('div', 'board-empty', def.turns ? 'Adicione pelo menos uma equipe para começar.' : 'Adicione quem vai jogar para marcar o placar.');
+            box.append(button('btn dark', 'Adicionar equipes', () => openTeams()));
+            $('teamList').replaceChildren(box);
+            return;
+        }
+        $('teamList').replaceChildren(...teams.map(t => {
+            const n = score(game, t.id), left = bomb ? lives(t.id) : 1;
+            const row = h('div', 'team-row' + (left <= 0 ? ' gone' : ''));
             const name = h('span', 'team-name', (top > 0 && n === top ? '👑 ' : '') + t.name);
             if (next && next.id === t.id && teams.length > 1) name.append(h('span', 'team-next', S[game].live ? 'na vez' : 'próxima'));
-            const del = button('team-del', '✕', () => removeTeam(t.id));
-            del.setAttribute('aria-label', `Remover ${t.name}`);
-            row.append(name, h('span', 'team-score', n), del);
+            row.append(name, bomb && !free
+                ? h('span', 'team-score lives', left > 0 ? (teams.length > 5 ? `❤️ ${left}` : '❤️'.repeat(left)) : 'fora')
+                : h('span', 'team-score', n));
             return row;
-        }) : [h('p', 'teams-empty', 'Adicione quem vai jogar. A lista vale para todos os jogos.')]));
+        }));
     }
 
     function renderSettings() {
@@ -1322,61 +1636,61 @@
             sel.value = cfg(game, opt.key);
             sel.addEventListener('change', () => {
                 store.set(`arena:${game}:${opt.key}`, sel.value);
-                renderTeams();
-                renderMenuFoot();
+                renderBoard();
+                renderStart();
             });
-            row.append(h('span', '', opt.label), sel);
+            row.append(sel, h('span', '', opt.label));
             return row;
         }));
     }
 
-    function renderMenuFoot() {
-        const def = GAMES[game], s = S[game], deck = DECKS[game], cat = category(game);
+    function renderStart() {
+        const def = GAMES[game], s = S[game], deck = DECKS[game], cat = category(game), next = nextTeam(game);
         $('deckInfo').textContent = `${deck.unseen(cat).length} de ${deck.keys(cat).length} ${def.unit} ainda não saíram`;
-
-        const links = [];
-        if (started(game)) {
-            links.push(button('link', 'Zerar placar', async () => {
-                if (!await ask('Zerar o placar?', 'Começa uma partida nova neste jogo. As equipes continuam na lista.', 'Zerar placar')) return;
-                resetMatch(game);
-                renderMenu();
-            }));
-            if (def.turns && s.last) links.push(button('link', 'Corrigir última vez', () => showResult(false)));
-            if (!isOver(game) && maxRounds(game) === Infinity) links.push(button('link', 'Encerrar partida', endMatch));
-        }
-        if (teams.length) links.push(button('link', 'Apagar equipes', async () => {
-            if (!await ask('Apagar todas as equipes?', 'Apaga também o placar de todos os jogos.', 'Apagar equipes')) return;
-            teams = [];
-            saveTeams();
-            Object.keys(GAMES).forEach(resetMatch);
-            renderMenu();
-        }));
-        $('menuLinks').replaceChildren(...links);
-
-        const next = nextTeam(game);
         $('startBtn').textContent =
             s.live && def.turns ? `Continuar vez de ${teamName(s.live.team)}`
             : isOver(game) ? 'Ver resultado final'
             : def.turns ? (next ? `Começar: vez de ${next.name}` : 'Começar')
-            : started(game) ? `Continuar na rodada ${s.round}` : 'Começar';
+            : started(game) ? `Continuar: rodada ${s.round}` : 'Começar';
+    }
+    $('startBtn').addEventListener('click', () => isOver(game) && !S[game].live ? showFinal() : resume());
+
+    // Opções: só aparece o que faz sentido naquele momento
+    function openMore() {
+        const def = GAMES[game], s = S[game];
+        const then = fn => () => { $('moreDlg').close(); fn(); };
+        const rows = [sheetRow('help', 'Como jogar', 'As regras em quatro passos', showHow)];
+        if (def.turns && s.last) rows.push(sheetRow('check', 'Corrigir a última vez', `Mudar o que foi marcado para ${teamName(s.last.team)}`, then(() => showResult(false))));
+        rows.push(soundRow());
+        if (started(game) && !isOver(game)) rows.push(sheetRow('flag', 'Encerrar a partida', 'Mostrar quem está ganhando e terminar', async () => {
+            if (await askEnd()) then(endMatch)();
+        }));
+        if (started(game)) rows.push(sheetRow('reset', 'Zerar o placar', 'Começar do zero, com as mesmas equipes', async () => {
+            if (!await ask('Zerar o placar?', `A partida de ${def.name} recomeça do zero. As equipes continuam na lista.`, 'Zerar')) return;
+            resetMatch(game);
+            $('moreDlg').close();
+            refresh();
+            toast('Placar zerado');
+        }, true));
+        $('moreTitle').textContent = `Opções de ${def.name}`;
+        $('moreBody').replaceChildren(...rows);
+        $('moreDlg').showModal();
+    }
+    const askEnd = () => ask('Encerrar a partida?', 'O resultado final aparece agora, com o placar atual.', 'Encerrar');
+
+    function showHow() {
+        const list = h('ol', 'how');
+        GAMES[game].how.forEach(x => list.append(h('li', '', x)));
+        $('moreTitle').textContent = `Como jogar ${GAMES[game].name}`;
+        $('moreBody').replaceChildren(list, button('btn go', 'Entendi', () => $('moreDlg').close()));
+        $('moreDlg').scrollTop = 0;
     }
 
-    $('addForm').addEventListener('submit', e => {
-        e.preventDefault();
-        if (addTeam($('teamInput').value)) { $('teamInput').value = ''; renderMenu(); }
-        $('teamInput').focus();
-    });
-
-    $('startBtn').addEventListener('click', () => {
-        // Se um nome ficou digitado e não foi adicionado, adiciona agora
-        if ($('teamInput').value.trim()) {
-            if (!addTeam($('teamInput').value)) return;
-            $('teamInput').value = '';
-        }
-        if (S[game].live && GAMES[game].turns) return resumeTurn();
-        if (isOver(game)) return showFinal();
-        play();
-    });
+    // ---------- Entrar e sair da partida ----------
+    function resume() {
+        if (GAMES[game].turns && S[game].live) resumeTurn();
+        else play();
+    }
 
     function play() {
         if (GAMES[game].turns) startTurn();
@@ -1384,16 +1698,8 @@
         else openSong();
     }
 
-    function goMenu() {
-        phase = 'idle';
-        timer.stop();
-        renderMenu();
-        show('menu');
-        try { if (history.state?.arena) history.back(); } catch {}
-    }
-
-    // Volta ao menu no meio da rodada: tudo fica guardado para continuar depois
-    function leave() {
+    // Sai no meio da rodada: tudo fica guardado para continuar depois
+    function leave(to = 'hub') {
         clearTimeout(waiting);
         clearTimeout(tickId);
         const live = S[game].live;
@@ -1401,13 +1707,13 @@
             if (phase === 'run') { timer.pause(); live.left = timer.left; }
             live.parked = true;
             saveState();
-            toast('Rodada guardada');
         }
         $('actions').inert = false;
         $('pauseBtn').disabled = false;
-        goMenu();
+        to === 'lobby' ? goLobby() : goHub();
     }
-    $('homeBtn').addEventListener('click', leave);
+    topBtn('homeBtn', 'home', 'Menu', () => leave());
+    topBtn('pauseBtn', 'pause', 'Pausar', () => pause());
 
     function resumeTurn() {
         const live = S[game].live;
@@ -1485,8 +1791,7 @@
     function startTurn() {
         const team = nextTeam(game);
         if (!team) {
-            toast('Adicione pelo menos uma equipe');
-            $('teamInput').focus();
+            openTeams('Adicione pelo menos uma equipe para começar.');
             return;
         }
         const total = Number(cfg(game, 'time')) * 1000;
@@ -1591,7 +1896,14 @@
         DECKS[game].putBack(S[game].live.card);
         S[game].live = null;
         saveState();
-        goMenu();
+        goLobby();
+    }
+
+    // Placar resumido, em uma linha
+    function scoreRow() {
+        const box = h('div', 'mini full');
+        teams.forEach(t => { const x = h('span', '', t.name); x.append(h('b', '', score(game, t.id))); box.append(x); });
+        return box;
     }
 
     // Resultado da vez: tocar numa palavra corrige a marcação
@@ -1616,6 +1928,7 @@
                 b.append(h('span', `tag ${x.r}`, label[x.r]));
                 return b;
             }));
+            $('resBoard').replaceChildren(scoreRow());
         };
         paint();
         const over = isOver(game);
@@ -1624,7 +1937,8 @@
         if (fresh) lock($('result'), 1200); // toque atrasado não vale
     }
     $('resNext').addEventListener('click', () => isOver(game) ? showFinal() : startTurn());
-    $('resMenu').addEventListener('click', goMenu);
+    $('resLobby').addEventListener('click', goLobby);
+    $('resHub').addEventListener('click', goHub);
 
     // ---------- 1 Palavra ----------
     let rotation = 0;
@@ -1645,13 +1959,11 @@
         wheel.id = 'wheel';
         wheel.style.transform = `rotate(${rotation}deg)`;
         const hub = h('div', 'wheel-hub', 'Gire!');
-        hub.id = 'hub';
+        hub.id = 'wheelHub';
         box.append(h('div', 'wheel-pin'), wheel, hub);
         $('stage').replaceChildren(box);
 
-        const mini = h('div', 'mini full');
-        teams.forEach(t => { const x = h('span', '', t.name); x.append(h('b', '', score('g1', t.id))); mini.append(x); });
-        const list = [mini, button('btn go big full', 'Girar a roleta', spin)];
+        const list = [scoreRow(), button('btn go big full', 'Girar a roleta', spin)];
         if (S.g1.last) {
             const who = S.g1.last.team;
             list.push(button('btn soft full', who ? `Desfazer ponto de ${teamName(who)}` : 'Voltar à palavra anterior', undoSong));
@@ -1666,7 +1978,7 @@
         $('pauseBtn').disabled = true;
         rotation += 1440 + Math.floor(Math.random() * 720);
         $('wheel').style.transform = `rotate(${rotation}deg)`;
-        $('hub').textContent = '...';
+        $('wheelHub').textContent = '...';
         $('actions').querySelectorAll('button').forEach(b => { b.disabled = true; });
         waiting = setTimeout(() => {
             if (phase !== 'spin') return;
@@ -1792,11 +2104,10 @@
 
     function openBomb() {
         if (teams.length === 1) {
-            toast('Adicione mais alguém para jogar');
-            $('teamInput').focus();
+            openTeams('Adicione pelo menos mais uma pessoa.');
             return;
         }
-        if (!sound.on) toast('O som está desligado. Ligue no menu para ouvir o tique-taque');
+        if (!sound.on) toast('O som está desligado. Ligue em Pausar');
         $('topPoints').hidden = true;
         $('clock').hidden = true;
         show('play');
@@ -1917,7 +2228,8 @@
         const played = Object.values(s.scores).some(n => n > 0) && ranked.length > 0;
         const won = played && first.length < Math.max(2, ranked.length);
         $('finTitle').textContent = !played ? 'Fim de jogo!'
-            : first.length > 1 ? `Empate entre ${joinNames(first.map(t => t.name))}!` : `🏆 ${first[0].name} venceu!`;
+            : first.length > 1 ? `Empate entre ${joinNames(first.map(t => t.name))}!` : `${first[0].name} venceu!`;
+        $('finIcon').textContent = !played ? '🏁' : first.length > 1 ? '🤝' : '🏆';
         const n = played ? (free ? score('bb', first[0].id) : Math.max(0, lives(first[0].id))) : 0;
         $('finSub').textContent = !played ? (teams.length ? 'Nenhuma vida foi perdida.' : '')
             : free ? (n ? `Com só ${n} ${n === 1 ? 'explosão' : 'explosões'}.` : 'Sem nenhuma explosão.')
@@ -1948,15 +2260,19 @@
         $('pauseTitle').textContent = def.turns ? `Vez de ${teamName(live.team)}` : 'Partida pausada';
         $('pauseText').textContent = game === 'bb' && phase === 'run' ? 'O pavio parou de queimar.' : phase === 'run' ? `O tempo parou em ${Math.ceil(timer.left / 1000)} s.` : roundText(game) + '.';
         const close = fn => () => { $('pauseDlg').close(); fn?.(); };
-        const list = [button('btn go', 'Continuar', close())];
+        const list = [button('btn go big', 'Continuar', close())];
+        if (game === 'bb' && phase === 'run') list.push(sheetRow('swap', 'Trocar o desafio', 'Sorteia outro e a bomba continua', close(swapBomb)));
+        list.push(sheetRow('home', 'Voltar ao menu', live ? 'A rodada fica guardada' : 'O placar fica guardado', close(leave)));
+        list.push(soundRow());
         if (def.turns) {
-            list.push(button('btn plain', 'Voltar ao menu', close(leave)));
-            list.push(button('btn plain', 'Encerrar a vez e somar os pontos', close(() => finishTurn(false))));
-            list.push(button('btn plain', 'Cancelar a vez sem pontos', close(cancelTurn)));
-        } else {
-            if (game === 'bb' && phase === 'run') list.push(button('btn plain', 'Trocar o desafio', close(swapBomb)));
-            list.push(button('btn plain', 'Voltar ao menu', close(leave)));
-            if (started(game)) list.push(button('btn plain', 'Encerrar partida', close(() => { s.live = null; endMatch(); })));
+            list.push(sheetRow('check', 'Encerrar a vez agora', `Soma ${pts(sum(live.log))} para ${teamName(live.team)}`, close(() => finishTurn(false))));
+            list.push(sheetRow('close', 'Cancelar a vez', 'Descarta os pontos e a equipe joga de novo', async () => {
+                if (await ask('Cancelar esta vez?', `Os pontos desta vez de ${teamName(live.team)} serão descartados.`, 'Cancelar a vez')) close(cancelTurn)();
+            }, true));
+        } else if (started(game)) {
+            list.push(sheetRow('flag', 'Encerrar a partida', 'Mostrar o resultado final', async () => {
+                if (await askEnd()) close(endMatch)();
+            }));
         }
         $('pauseBtns').replaceChildren(...list);
         $('pauseDlg').showModal();
@@ -1967,7 +2283,6 @@
         shownAt = Date.now();
         if (phase === 'run' && !$('play').hidden) { timer.resume(); if (game === 'bb') burn(); }
     });
-    $('pauseBtn').addEventListener('click', pause);
 
     // Saiu do app ou bloqueou a tela: pausa sozinho
     document.addEventListener('visibilitychange', () => {
@@ -1979,7 +2294,6 @@
     function showFinal() {
         phase = 'idle';
         timer.stop();
-        $('finUndo').textContent = game === 'bb' ? 'Desfazer a última rodada' : 'Desfazer o último ponto';
         if (game === 'bb') return showBombFinal();
         const ranked = teams.map(t => ({ name: t.name, n: score(game, t.id) })).sort((a, b) => b.n - a.n);
         const top = ranked[0]?.n ?? 0;
@@ -1989,10 +2303,11 @@
             !won ? (ranked.length ? 'Fim de jogo! Ninguém pontuou' : 'Fim de jogo!')
             : ranked.length === 1 ? `${winners[0]} fez ${pts(top)}!`
             : winners.length > 1 ? `Empate entre ${joinNames(winners)}!`
-            : `🏆 ${winners[0]} venceu!`;
+            : `${winners[0]} venceu!`;
+        $('finIcon').textContent = won ? (winners.length > 1 && ranked.length > 1 ? '🤝' : '🏆') : '🏁';
         $('finSub').textContent = won && ranked.length > 1
             ? `${winners.length > 1 ? 'Cada um com' : 'Com'} ${pts(top)}.`
-            : ranked.length ? '' : 'Adicione equipes no menu para marcar pontos.';
+            : ranked.length ? '' : 'Adicione equipes para marcar pontos.';
         $('finRank').hidden = !ranked.length;
         $('finRank').replaceChildren(...ranked.map(t => {
             const pos = ranked.findIndex(x => x.n === t.n) + 1;
@@ -2010,7 +2325,8 @@
         play();
     });
     $('finUndo').addEventListener('click', () => game === 'bb' ? undoBomb() : undoSong());
-    $('finMenu').addEventListener('click', goMenu);
+    $('finLobby').addEventListener('click', goLobby);
+    $('finHub').addEventListener('click', goHub);
 
     function confetti() {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2038,13 +2354,14 @@
     });
 
     const pending = TURN_GAMES.find(g => S[g].live && !S[g].live.parked);
-    setGame(pending || game);
-    renderMenu();
     if (pending) {
+        setGame(pending);
         resumeTurn();
         pause();
     } else {
         try { if (history.state?.arena) history.replaceState(null, ''); } catch {}
+        renderHub();
+        show('hub');
     }
     </script>
 </body>
